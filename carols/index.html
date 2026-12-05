@@ -53,7 +53,8 @@ h1,h2,.mark{font-family:"IM Fell English",Georgia,serif;font-weight:400;line-hei
 .pad{padding-inline:max(5vw,18px)}
 .songhead{padding:max(10px,env(safe-area-inset-top)) max(5vw,18px) 0}
 .ptitle{text-align:center;padding:clamp(6px,1.6vw,14px) 8px clamp(10px,2vw,20px)}
-.back{display:inline-flex;align-items:center;gap:6px;min-height:40px;font-size:14.5px;color:var(--soft);text-decoration:none}
+.back{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:17px;font-weight:500;color:var(--soft);text-decoration:none}
+.back span{font-size:20px;line-height:1}
 .back:hover{color:var(--berry)}
 .song h1{font-size:clamp(28px,4.4vw,40px)}
 .orn{display:block;width:110px;height:13px;margin:8px auto 0;color:var(--berry)}
@@ -98,14 +99,14 @@ h1,h2,.mark{font-family:"IM Fell English",Georgia,serif;font-weight:400;line-hei
 .rail{display:none}
 @media (max-width:999px){.side,.sidebody{display:contents}}
 @media (min-width:1000px){
-  .songgrid{display:grid;grid-template-columns:minmax(0,1fr) 316px;grid-template-rows:auto 1fr;grid-template-areas:"head side" "main side";min-height:100vh;min-height:100dvh}
-  .songgrid.collapsed{grid-template-columns:minmax(0,1fr) 64px}
+  .songgrid{display:grid;grid-template-columns:minmax(140px,1fr) minmax(0,1040px) 316px;grid-template-areas:"head main side";min-height:100vh;min-height:100dvh}
+  .songgrid.collapsed{grid-template-columns:minmax(140px,1fr) minmax(0,1040px) 64px}
   .songhead{grid-area:head}.main{grid-area:main}
-  .songhead,.main{width:100%;max-width:1040px;margin-inline:auto;padding-inline:36px}
-  .songhead{padding-top:12px}
+  .main{width:100%;padding-inline:12px 36px}
+  .songhead{position:sticky;top:0;align-self:start;display:flex;justify-content:flex-end;padding:22px 4px 0 16px}
   .song{padding-bottom:0}
   .main{padding-bottom:40px}
-  .main .paper{margin-top:6px;padding-top:30px}
+  .main .paper{margin-top:24px;padding-top:30px}
   .side{grid-area:side;position:sticky;top:0;height:100vh;height:100dvh;overflow-y:auto;scrollbar-width:thin;background:#f5efe2;border-left:1px solid var(--line)}
   .rail{display:flex;align-items:center;justify-content:space-between;padding:16px 14px 0 24px}
   .rail .lbl{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
