@@ -216,6 +216,7 @@ h1,h2,.mark{font-family:"IM Fell English",Georgia,serif;font-weight:400;line-hei
 .fg svg{width:34px;height:132px}.fg svg.gt{width:110px;height:130px}
 .pop .x{position:absolute;top:4px;right:6px;border:0;background:none;color:#66706a;font-size:22px;min-width:36px;min-height:36px;cursor:pointer}
 .pop small{display:block;color:#66706a;margin-top:8px;font-size:12px;line-height:1.4}
+#score { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 </style>
 </head>
 <body>
@@ -502,7 +503,7 @@ function drawSong() {
   const r = melRange(t);
   const w = r[0] < REC[0] ? `In this key the melody goes down to ${nn(r[0])}, below the recorder’s low C.` : r[1] > REC[1] ? `In this key the melody goes up to ${nn(r[1])}, above the recorder’s top D.` : '';
   $('warn').hidden = !w; $('warn').textContent = w;
-  $('hint').textContent = matchMedia('(hover: none)').matches ? 'Tap a note for its recorder fingering, or a chord for its guitar shape.' : 'Hover over a note for its recorder fingering, or a chord for its guitar shape.';
+  $('hint').textContent = matchMedia('(hover: none)').matches ? 'Press and hold a note for its recorder fingering, or a chord for its guitar shape.' : 'Hover over a note for its recorder fingering, or a chord for its guitar shape.';
   $('verses').innerHTML = cur.verses.map((v, i) => `<div class="verse"><b>${v.name}</b><p>${esc(v.text)}</p></div>` + (i === 0 && cur.refrain ? `<div class="verse ref"><b>R</b><p>${esc(cur.refrain.text)}</p></div>` : '')).join('');
   const i = C.indexOf(cur), prev = C[i - 1], next = C[i + 1];
   $('pager').innerHTML = (prev ? `<a href="#${prev.id}"><small>← Previous</small><span>${esc(prev.title)}</span></a>` : '') + (next ? `<a class="next" href="#${next.id}"><small>Next →</small><span>${esc(next.title)}</span></a>` : `<a class="next" href="#"><small>That’s all</small><span>Back to all carols</span></a>`);
@@ -662,7 +663,11 @@ function scaleHtml() {
   return `<h3>${esc(tonicName(t))} scale</h3><div class="fs">${steps.map(i => fingerNote(s + i)).join('')}</div>`;
 }
 
+// touch: a tap is for scrolling, so fingerings open on a long press instead (see longPress)
+let lastPointer = 'mouse';
+addEventListener('pointerdown', e => { lastPointer = e.pointerType; }, true);
 function onClick(el, tuneNumber, classes, analysis, drag, mouseEvent) {
+  if (lastPointer !== 'mouse') return;
   const ev = mouseEvent || {}; const x = ev.clientX || innerWidth / 2, y = ev.clientY || 120;
   if (el && el.el_type === 'note' && el.midiPitches) showPop(noteHtml(el, isAlto(analysis && analysis.staffPos)), x, y, true);
 }
@@ -677,23 +682,46 @@ function targets() {
     r.setAttribute('fill', 'transparent'); r.setAttribute('class', 'hit'); g.prepend(r);
   }
 }
+function longPress() {
+  const sc = $('score'); let timer = null, x0 = 0, y0 = 0;
+  const cancel = () => { clearTimeout(timer); timer = null; };
+  sc.ontouchstart = e => {
+    cancel();
+    if (e.touches.length !== 1) return;
+    const tch = e.touches[0], tgt = e.target; x0 = tch.clientX; y0 = tch.clientY;
+    timer = setTimeout(() => {
+      timer = null;
+      const ch = tgt.closest && tgt.closest('.abcjs-chord'), ng = tgt.closest && tgt.closest('.abcjs-note');
+      if (ch) showPop(chordHtml(ch.textContent.trim()), x0, y0, true);
+      else if (ng && ng._note) showPop(noteHtml(ng._note.el, ng._note.alto), x0, y0, true);
+      if (navigator.vibrate) navigator.vibrate(10);
+    }, 450);
+  };
+  sc.ontouchmove = e => { const tch = e.touches[0]; if (tch && Math.hypot(tch.clientX - x0, tch.clientY - y0) > 10) cancel(); };
+  sc.ontouchend = sc.ontouchcancel = cancel;
+}
 function hover() {
   targets();
+  if (visual) for (const line of visual.lines || []) (line.staff || []).forEach((st, si) => { for (const v of st.voices || []) for (const el of v) {
+    if (el.el_type !== 'note' || !el.midiPitches || !el.abselem) continue;
+    for (const node of el.abselem.elemset || []) { const g = node.closest ? (node.closest('.abcjs-note') || node) : node; g._note = { el, alto: isAlto(si) }; }
+  } });
+  longPress();
   if (!visual || matchMedia('(hover: none)').matches) return;
   for (const line of visual.lines || []) (line.staff || []).forEach((st, si) => { for (const v of st.voices || []) for (const el of v) {
     if (el.el_type !== 'note' || !el.midiPitches || !el.abselem) continue;
     const alto = isAlto(si);
     for (const node of el.abselem.elemset || []) {
-      node.addEventListener('mouseenter', e => showPop(noteHtml(el, alto), e.clientX, e.clientY, false));
+      node.addEventListener('mouseenter', e => lastPointer === 'mouse' && showPop(noteHtml(el, alto), e.clientX, e.clientY, false));
       node.addEventListener('mouseleave', () => { if (!pop.dataset.pinned) hidePop(); });
     }
   } });
   for (const c of document.querySelectorAll('#score .abcjs-chord')) {
-    c.addEventListener('mouseenter', e => { e.stopPropagation(); showPop(chordHtml(c.textContent.trim()), e.clientX, e.clientY, false); });
+    c.addEventListener('mouseenter', e => { e.stopPropagation(); if (lastPointer === 'mouse') showPop(chordHtml(c.textContent.trim()), e.clientX, e.clientY, false); });
     c.addEventListener('mouseleave', () => { if (!pop.dataset.pinned) hidePop(); });
   }
   for (const k of document.querySelectorAll('#score .abcjs-key-signature')) {
-    k.addEventListener('mouseenter', e => showPop(scaleHtml(), e.clientX, e.clientY, false));
+    k.addEventListener('mouseenter', e => lastPointer === 'mouse' && showPop(scaleHtml(), e.clientX, e.clientY, false));
     k.addEventListener('mouseleave', () => { if (!pop.dataset.pinned) hidePop(); });
   }
 }
