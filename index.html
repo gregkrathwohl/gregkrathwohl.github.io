@@ -1,67 +1,97 @@
 <!doctype html>
-<html>
-  <head>
-    <!-- Global site tag (gtag.js) - Google Analytics -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=UA-46764554-5"></script>
-    <link href="https://fonts.googleapis.com/css2?family=PT+Sans&display=swap" rel="stylesheet">
-    <link href="home.css" rel="stylesheet">
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-
-      gtag('config', 'UA-46764554-5');
-    </script>
-    <title>Greg Krathwohl</title>
-  </head>
-  <body>
-    <div id="profile">
-      <img src="images/profile.png" alt="">
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Greg Krathwohl</title>
+<meta name="description" content="Greg Krathwohl: software engineer in Sausalito, CA. Things I've made.">
+<link rel="icon" href="favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --cream:#faf6ee;--paper:#fffdf8;--ink:#1d231f;--soft:#66706a;--faint:#8d958f;
+  --berry:#b3262e;--line:#e6dfd1;
+  --shadow:0 1px 2px rgba(40,30,10,.06),0 8px 28px -14px rgba(40,30,10,.25);
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font:17px/1.6 Literata,Georgia,serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:660px;margin:0 auto;padding:clamp(40px,8vw,80px) 20px 72px}
+header{display:flex;align-items:center;gap:22px}
+header img{width:96px;height:96px;border-radius:50%;object-fit:cover;box-shadow:var(--shadow);flex:none}
+h1,h2,h3{font-family:"IM Fell English",Georgia,serif;font-weight:400;line-height:1.1;margin:0}
+h1{font-size:clamp(34px,6vw,46px)}
+.links{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:8px;font-size:15px}
+.links a{color:var(--soft);text-decoration:none}
+.links a:hover{color:var(--berry)}
+.about{margin:28px 0 0;color:#38403b}
+.about p{margin:0 0 12px}
+h2{font-size:28px;margin:48px 0 14px}
+.cards{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.card a{display:flex;gap:16px;align-items:baseline;padding:18px 20px;background:var(--paper);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);text-decoration:none;transition:transform .15s,border-color .15s}
+.card a:hover{transform:translateY(-2px);border-color:#d6cbb5}
+.card .when{font-size:13px;color:var(--faint);width:5.2em;flex:none;font-variant-numeric:tabular-nums}
+.card h3{font-size:23px}
+.card a:hover h3{color:var(--berry)}
+.card p{margin:4px 0 0;font-size:15px;color:var(--soft);line-height:1.5}
+@media (max-width:520px){
+  header{gap:16px}header img{width:72px;height:72px}
+  .card a{flex-direction:column;gap:2px;padding:16px 18px}
+  .card .when{width:auto}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img src="images/profile.png" alt="">
+    <div>
       <h1>Greg Krathwohl</h1>
+      <nav class="links">
+        <a href="https://github.com/gregkrathwohl">GitHub</a>
+        <a href="https://www.linkedin.com/in/gregory-krathwohl/">LinkedIn</a>
+        <a href="https://www.strava.com/athletes/greg_krathwohl">Strava</a>
+        <a href="https://www.instagram.com/gregkrathwohl/">Instagram</a>
+      </nav>
     </div>
-    <div class='about'>
-      <p>Hi, I'm Greg.</p>
-      <p>
-        I'm a software engineer based in Sausalito, CA, just north of San Francisco.
-        I work at Snapdocs, helping to digitize the mortgage closing process.
-      </p>
-      <p>
-        I'm originally from Ipswich, MA, and graduated from Middlebury College.
-      </p>
-      <p>
-        You can find me running or biking in the hills of Marin, or out paddling on the San Francisco Bay.
-      </p>
-    </div>
-    <div id="sm">
-      <a href="https://www.linkedin.com/in/gregory-krathwohl/" target="_blank"><img src="images/social-icons/linkedin.png" alt=""></a>
-      <a href="https://github.com/gkrathwohl" target="_blank"><img src="images/social-icons/github.png" alt=""></a>
-      <a href="https://www.strava.com/athletes/greg_krathwohl" target="_blank"><img style="border-radius:5px;" src="images/social-icons/strava.svg" alt=""></a>
-      <a href="https://www.instagram.com/gregkrathwohl/" target="_blank"><img src="images/social-icons/instagram.png" alt=""></a>
-    </div>
-    <hr>
-    <div id="projects">
-      <h2>Posts</h2>
-        <a href="/posts/hilly_run_aws_architecture">hilly.run AWS architecture</a>
-    </div>
-    <hr>
-    <div id="projects">
-      <h2>Projects</h2>
-      <div class="project">
-          <a class="project-icon" href="http://www.summitstrive.com/users/1" target="_blank"><img src="images/summitstrive.png" alt="Summit Strive"></a>
-          <a href="http://www.summitstrive.com/users/1" target="_blank"><h3>SummitStrive.com</h3></a>
-          <p>Summit logger for Strava. Built with Ruby on Rails, uses the Strava API and the OpenStreetMap Overpass API. <a href="https://github.com/gkrathwohl/summits">Github</a></p>
-      </div>
-      <div class="project">
-        <a class="project-icon" href="./todo/index.html" target="_blank"><img src="images/todos.png"></a>
-        <a href="./todo/index.html" target="_blank"><h3>Todo List</h3></a>
-        <p>Made with React, AWS Lambda, and DynamoDB. March 2020. <a href="https://github.com/gkrathwohl/gkrathwohl.github.io/blob/master/todo.html">Github</a></p>
-        <p></p>
-      </div>
-      <!-- <div class="project">
-        <a class="project-icon" href="./stereophotos" target="_blank"><img src="images/summitstrive.png" alt="Summit Strive"></a>
-        <a href="./stereophotos" target="_blank"><h3>Stereophotos</h3></a>
-        <p>3d Photos</p>
-      </div> -->
-    </div>
-  </body>
-</html>	
+  </header>
+
+  <div class="about">
+    <p>I'm a software engineer in Sausalito, just north of San Francisco. I grew up in Ipswich, MA, and went to Middlebury College.</p>
+    <p>You can find me running or biking in the hills of Marin, or out paddling on the Bay. Here are some things I've made.</p>
+  </div>
+
+  <h2>Projects</h2>
+  <!-- newest first -->
+  <ol class="cards">
+    <li class="card"><a href="/carols/">
+      <span class="when">Dec 2026</span>
+      <div><h3>Carols</h3><p>A Christmas carol book for two recorders and guitar, with fingerings, chords and playback.</p></div>
+    </a></li>
+    <li class="card"><a href="/bay-paddling/">
+      <span class="when">Nov 2026</span>
+      <div><h3>Paddling Guide</h3><p>San Francisco Bay for paddlers: launches, routes, and animated NOAA tidal currents.</p></div>
+    </a></li>
+    <li class="card"><a href="/maps/">
+      <span class="when">Nov 2026</span>
+      <div><h3>Trail Maps</h3><p>Trail maps of the Marin Headlands and Angel Island in the style of a hand-made paper guide, drawn in the browser.</p></div>
+    </a></li>
+    <li class="card"><a href="https://ericbikesamerica.com">
+      <span class="when">Jul 2026</span>
+      <div><h3>Eric Bikes America</h3><p>Follow a cross-country bike ride: daily rides synced from Strava, a live map, and a guestbook.</p></div>
+    </a></li>
+  </ol>
+
+  <h2>Writing</h2>
+  <ol class="cards">
+    <li class="card"><a href="/posts/hilly_run_aws_architecture/">
+      <span class="when">Oct 2020</span>
+      <div><h3>hilly.run AWS Architecture</h3><p>How the hilly.run app was put together on AWS.</p></div>
+    </a></li>
+  </ol>
+</div>
+</body>
+</html>
