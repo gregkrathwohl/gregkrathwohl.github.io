@@ -1,10 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-  <rect width="100" height="100" fill="#b3262e"/>
-  <g fill="#fff">
-    <ellipse cx="33" cy="70" rx="10" ry="7.5" transform="rotate(-20 33 70)"/>
-    <ellipse cx="68" cy="62" rx="10" ry="7.5" transform="rotate(-20 68 62)"/>
-    <rect x="39.5" y="26" width="5" height="44"/>
-    <rect x="74.5" y="18" width="5" height="44"/>
-    <path d="M39.5 26 L79.5 18 L79.5 29 L39.5 37 Z"/>
+  <defs>
+    <filter id="rough" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="2.4"/></filter>
+    <path id="star" d="M0 -12 L3.6 -4.2 L12 -3.4 L5.6 2.2 L7.8 10.6 L0 6.2 L-7.6 10.8 L-5.4 2.4 L-12.2 -3.6 L-3.4 -4 Z" fill="#f3d26a" stroke="#fdf8ea" stroke-width="1.7" stroke-linejoin="round"/>
+  </defs>
+  <rect width="100" height="100" fill="#3a7a56"/>
+  <g filter="url(#rough)">
+    <g transform="translate(50 60) scale(1.2) rotate(-3)">
+      <path d="M0 -44 C-3 -37 -7 -31 -12 -24 L-5 -25 C-9 -17 -15 -10 -21 -4 L-10 -5 C-15 3 -21 9 -27 16 C-10 19 10 19 27 15 C21 9 15 3 10 -5 L20 -4 C15 -10 9 -17 5 -25 L12 -24 C7 -31 3 -37 0 -44 Z" fill="#7fb68f" stroke="#fdf8ea" stroke-width="2.4" stroke-linejoin="round"/>
+      <path d="M-3.5 18 V27 H4 V18" fill="#a8774f" stroke="#fdf8ea" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M-11 -12 q6 4 11 1 q6 -3 11 0 M-17 3 q8 5 17 1 q9 -4 17 1" fill="none" stroke="#f3d26a" stroke-width="1.8" stroke-linecap="round"/>
+      <circle cx="-6" cy="-19" r="2.3" fill="#e2585e"/><circle cx="7" cy="-7" r="2.3" fill="#e2585e"/><circle cx="-10" cy="10" r="2.3" fill="#e2585e"/><circle cx="12" cy="11" r="2.3" fill="#f3d26a"/><circle cx="-1" cy="-3" r="2.1" fill="#fdf8ea"/>
+      <use href="#star" transform="translate(0 -46) scale(.62)"/>
+    </g>
+    <g fill="#fdf8ea" opacity=".8"><circle cx="14" cy="20" r="2"/><circle cx="86" cy="30" r="1.8"/><circle cx="18" cy="62" r="1.6"/><circle cx="84" cy="72" r="2"/></g>
   </g>
 </svg>
