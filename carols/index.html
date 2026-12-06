@@ -131,8 +131,7 @@ h1,h2,.mark{font-family:"IM Fell English",Georgia,serif;font-weight:400;line-hei
   .side .switch{min-height:30px}
   .side .recopen{order:5;align-self:flex-start}
   .side .tools .drawer>.recopen{margin-top:-8px}
-  .side .tuneline{margin-top:22px;padding-top:16px;border-top:1px solid var(--line);line-height:1.5}
-  .side .tuner,.side .studio{background:var(--paper);box-shadow:var(--shadow)}
+  .side .studio{background:var(--paper);box-shadow:var(--shadow)}
   .side .track{grid-template-columns:1fr}.side .tctl{grid-column:1}
 }
 .paper svg{display:block}
@@ -156,25 +155,9 @@ h1,h2,.mark{font-family:"IM Fell English",Georgia,serif;font-weight:400;line-hei
 .credits{font-size:13px;color:var(--faint);margin-top:28px}
 
 /* ---------- tuning ---------- */
-.tuneline{margin:2px 0 0;font-size:13.5px;color:var(--soft)}
 .sources{margin:30px 0 0;font-size:13.5px;line-height:1.55;color:var(--soft);max-width:46em}
 .sources a{color:var(--holly-2)}
 .linkbtn{border:0;background:none;padding:0;color:var(--holly-2);text-decoration:underline;text-underline-offset:2px;cursor:pointer;font-size:inherit}
-.tuner{margin-top:18px;background:var(--tint);border-radius:14px;padding:16px clamp(14px,3vw,22px)}
-.tuner h2{font-size:24px}
-.tgrid{display:flex;gap:16px;align-items:center;margin-top:8px}
-.tfing{color:var(--ink);flex:none}
-.tsay{margin:0 0 8px;font-size:14.5px}
-.tread b{font:600 22px/1.2 Literata,serif}
-.tbar{position:relative;height:10px;border-radius:5px;background:linear-gradient(90deg,#e8c35a33,#2c624844 50%,#e8c35a33);margin-top:8px}
-.tmid{position:absolute;left:66.6%;top:-3px;bottom:-3px;width:2px;background:var(--soft)}
-.tbar i{position:absolute;top:-4px;width:6px;height:18px;margin-left:-3px;border-radius:3px;background:var(--berry);left:66.6%;transition:left .12s;display:none}
-.tscale{position:relative;height:16px;font-size:11.5px;color:var(--faint);margin-top:4px}
-.tscale span{position:absolute;top:0;white-space:nowrap}
-.tscale span:nth-child(1){left:0}.tscale span:nth-child(2){left:66.6%;transform:translateX(-50%)}.tscale span:nth-child(3){right:0}
-.tverdict{font-size:14.5px;margin:12px 0 0;min-height:1.4em}
-.tact{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-
 /* one sticky bar on phones and tablets: back, play and settings; everything else scrolls under it */
 .barback{display:none;align-items:center;gap:6px;min-height:44px;padding:0 6px 0 2px;color:var(--soft);text-decoration:none;font-size:15px;flex:none}
 .barback span{font-size:20px;line-height:1}
@@ -378,6 +361,7 @@ h1,h2,.mark{font-family:"IM Fell English",Georgia,serif;font-weight:400;line-hei
     <button class="recopen" id="gtbtn" aria-haspopup="dialog"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 1.5v5a2.5 2.5 0 0 0 5 0v-5M8 9v5.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>Guitar tuner</span></button>
     <button class="recopen" id="fsbtn" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path id="fsicon" d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="fslbl">Full screen</span></button>
     <div class="ctl zoomctl"><span class="lbl">Size</span><div class="zoom"><button id="zout" aria-label="Smaller music" title="Smaller"><span style="font-size:13px">A</span></button><button id="zin" aria-label="Larger music" title="Larger"><span style="font-size:20px">A</span></button></div></div>
+    <label class="ctl pitchctl"><span class="lbl">Playback pitch</span><select id="pitch" aria-label="Playback pitch"></select></label>
     <div class="row2">
       <div class="ctl"><span class="lbl">Chords</span><div class="seg" role="radiogroup" aria-label="Guitar chords" id="chords">
         <label><input type="radio" name="ch" value="off"><span>None</span></label><label><input type="radio" name="ch" value="simple"><span>Simple</span></label><label><input type="radio" name="ch" value="beat"><span>Full</span></label>
@@ -393,22 +377,7 @@ h1,h2,.mark{font-family:"IM Fell English",Georgia,serif;font-weight:400;line-hei
     </div>
   </div></div>
   <div class="pad">
-    <p class="tuneline" id="tuneline"></p>
     <p class="note" id="warn" hidden></p>
-    <section class="tuner" id="tuner" hidden aria-label="Match my recorder">
-      <h2>Match my recorder</h2>
-      <div class="tgrid">
-        <div class="tfing" id="tfing"></div>
-        <div>
-          <p class="tsay">Play a long, steady <b>A</b> at your normal volume.</p>
-          <div class="tread"><b id="tnote">Listening…</b></div>
-          <div class="tbar" aria-hidden="true"><span class="tmid"></span><i id="tneedle"></i></div>
-          <div class="tscale" aria-hidden="true"><span>½ step low</span><span>A = 440</span><span>high</span></div>
-        </div>
-      </div>
-      <p class="tverdict" id="tverdict" role="status"></p>
-      <div class="tact"><button class="sbtn primary" id="tmatch" disabled>Tune playback to my recorder</button><button class="sbtn" id="tref">Play an A</button><button class="sbtn ghost" id="tclose">Done</button></div>
-    </section>
     <section class="studio" id="studio" hidden aria-label="Your recordings">
       <div class="st-head"><h2>Your recordings</h2>
         <p>Wear headphones, so the guide stays out of the recording. Each take starts with a count-in: clap along with the clicks, and the parts get lined up from your claps, headphone delay and all.</p></div>
@@ -620,7 +589,6 @@ function drawSong() {
   $('forline').innerHTML = `${view === 'piano' ? 'Piano (the hymnal’s four parts)' : duet ? (altoOn() ? 'Soprano and alto recorders' : 'Two soprano recorders') : 'Soprano recorder'}${chordMode !== 'off' ? ' and guitar' : ''}, in <b>${esc(tonicName(t))}</b>` +
     (isBest ? '' : ` · <a href="#" id="reset">back to ${esc(tonicName(cur.rec.t))}</a>`);
   if (!isBest) $('reset').onclick = e => { e.preventDefault(); setKey(cur.rec.t); };
-  drawTuneLine();
   fillKeys();
   for (const r of document.querySelectorAll('#parts input')) r.checked = r.value === view;
   const ss = cur.rec.settings;
@@ -719,7 +687,7 @@ for (const id of ['studiobtn', 'fsbtn']) $(id).addEventListener('click', () => s
 matchMedia('(min-width:1000px)').addEventListener('change', () => setDrawer(false));
 function route() {
   setDrawer(false);
-  stop(); stopStudio(); closeTuner(); closeGuitarTuner();
+  stop(); stopStudio(); closeGuitarTuner();
   const id = location.hash.slice(1);
   const c = C.find(x => x.id === id);
   $('home').hidden = !!c; $('song').hidden = !c;
@@ -1287,13 +1255,17 @@ $('tracks').addEventListener('input', e => {
 // (mostly wooden early-music copies) are at Baroque pitch, A = 415: a half step low, so their A sounds like a G♯. That's why
 // the tuner asks for one particular note: it can then tell "a half step low" from "in tune".
 const aHz = () => Math.round(440 * Math.pow(2, tuneCents / 1200));
-function drawTuneLine() {
-  const desc = Math.abs(tuneCents) < 3 ? 'A = 440 (standard)' : Math.abs(tuneCents + 100) < 12 ? `A = ${aHz()} (Baroque pitch)` : `A = ${aHz()}`;
-  $('tuneline').innerHTML = `Playback pitch: ${desc} · <button class="linkbtn" id="tunebtn">Match my recorder</button>`;
-  $('tunebtn').onclick = openTuner;
+// playback pitch, set in Settings: standard, or lower or higher to match an instrument (some
+// recorders, mostly wooden copies of old ones, are at Baroque pitch, A = 415)
+const PITCHES = [[415, 'Baroque'], [430, ''], [435, ''], [440, 'standard'], [442, ''], [445, '']];
+const centsOf = hz => 1200 * Math.log2(hz / 440);
+function fillPitch() {
+  const hz = aHz(), opts = PITCHES.some(p => p[0] === hz) ? PITCHES : [...PITCHES, [hz, '']].sort((a, b) => a[0] - b[0]);
+  $('pitch').innerHTML = opts.map(([h, n]) => `<option value="${h}">A = ${h}${n ? ' (' + n + ')' : ''}</option>`).join('');
+  $('pitch').value = hz;
 }
-function setTuning(c) { tuneCents = c; if (Math.abs(c) < 3) store.del('cents'); else store.set('cents', c); drawTuneLine(); }
-let tun = null;
+$('pitch').onchange = e => { const c = Math.round(centsOf(+e.target.value)); tuneCents = Math.abs(c) < 3 ? 0 : c; if (tuneCents) store.set('cents', tuneCents); else store.del('cents'); };
+fillPitch();
 // YIN pitch detection on one frame of microphone audio
 // quiet: the softest sound worth reading; loose: also take the best match when none is clean
 // (a plucked string gets quieter and messier as it rings out)
@@ -1314,56 +1286,6 @@ function detectPitch(x, sr, lo = 400, hi = 2800, quiet = 0.006, loose = false) {
   }
   return loose && d[best] < 0.4 && best > minLag && best < maxLag ? at(best) : null;
 }
-async function openTuner() {
-  stop(); stopStudio();
-  $('tuner').hidden = false; $('tfing').innerHTML = diagram(69, 'A');
-  $('tverdict').textContent = ''; $('tmatch').disabled = true; $('tnote').textContent = 'Listening…';
-  if (tun) return;
-  try { audio(); } catch (e) { $('tnote').textContent = 'Audio isn’t available in this browser.'; return; }
-  let stream;
-  try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 } }); }
-  catch (e) { $('tnote').textContent = 'The microphone isn’t available.'; $('tverdict').textContent = 'Allow microphone access for this page, then try again.'; return; }
-  const src = ac.createMediaStreamSource(stream), an = ac.createAnalyser();
-  an.fftSize = 4096; src.connect(an);
-  const buf = new Float32Array(an.fftSize), reads = [];
-  tun = { stream, src, an, reads, last: null };
-  const loop = () => {
-    if (!tun) return;
-    an.getFloatTimeDomainData(buf);
-    const f = detectPitch(buf, ac.sampleRate);
-    const needle = $('tneedle');
-    if (f) {
-      // how far from a standard A (880 Hz sounding on a soprano), folded into one octave
-      let c = 1200 * Math.log2(f / 880); c = ((c + 600) % 1200 + 1200) % 1200 - 600;
-      if (Math.abs(c) <= 250) {
-        if (tun.last != null && Math.abs(c - tun.last) < 12) { reads.push(c); if (reads.length > 60) reads.shift(); }
-        tun.last = c;
-        const show = Math.max(-150, Math.min(75, c));
-        needle.style.display = 'block'; needle.style.left = `${(show + 150) / 225 * 100}%`;
-        $('tnote').textContent = Math.abs(c) < 8 ? 'A, right on standard pitch' : `A, ${Math.abs(Math.round(c))} cents ${c < 0 ? 'low' : 'high'}`;
-      } else { tun.last = null; $('tnote').textContent = 'That doesn’t sound like an A: check the fingering'; }
-    } else { tun.last = null; }
-    if (reads.length >= 25) {
-      const m = reads.slice().sort((a, b) => a - b)[Math.floor(reads.length / 2)], r = Math.round(m / 5) * 5;
-      tun.m = r;
-      const what = Math.abs(m) < 20 ? 'Your recorder is at standard pitch (A = 440), the same as the playback.'
-        : Math.abs(m + 100) < 30 ? `Your recorder is at Baroque pitch: about a half step low (A ≈ ${Math.round(440 * Math.pow(2, m / 1200))}).`
-        : `Your recorder sits about ${Math.abs(r)} cents ${m < 0 ? 'low' : 'high'} (A ≈ ${Math.round(440 * Math.pow(2, m / 1200))}).`;
-      $('tverdict').textContent = what + (Math.abs(r - tuneCents) <= 5 ? ' Playback already matches.' : '');
-      $('tmatch').disabled = Math.abs(r - tuneCents) <= 5;
-    }
-    tun.raf = requestAnimationFrame(loop);
-  };
-  loop();
-}
-function closeTuner() {
-  if (tun) { cancelAnimationFrame(tun.raf); try { tun.src.disconnect(); } catch (e) {} tun.stream.getTracks().forEach(s => s.stop()); tun = null; }
-  $('tuner').hidden = true;
-}
-$('tmatch').onclick = () => { if (tun && tun.m != null) { setTuning(tun.m); $('tverdict').textContent = `Playback now matches your recorder (A = ${aHz()}).`; $('tmatch').disabled = true; } };
-$('tref').onclick = () => { audio(); const g = ac.createGain(); g.gain.value = 0.7; g.connect(ac.destination); tone(69, ac.currentTime + 0.05, 1.6, 0.3, g); setTimeout(() => g.disconnect(), 2000); };
-$('tclose').onclick = closeTuner;
-
 // ---------- guitar tuner ----------
 // Any note: shows the nearest one and how far off it is. It tunes to the same A as playback, so if
 // you've matched playback to a Baroque-pitch recorder, the guitar matches the recorder too.
@@ -1412,10 +1334,10 @@ function makeTracker() {
   };
 }
 async function openGuitarTuner() {
-  stop(); stopStudio(); closeTuner();
+  stop(); stopStudio();
   const dlg = $('gtuner');
   dlg.className = 'gtuner'; $('gtname').textContent = '–'; $('gtcents').textContent = 'Listening…'; $('gtneedle').style.display = 'none';
-  $('gtfoot').textContent = Math.abs(tuneCents) < 3 ? 'Standard pitch, A = 440' : `Matched to your recorder, A = ${aHz()}`;
+  $('gtfoot').textContent = Math.abs(tuneCents) < 3 ? 'Standard pitch, A = 440' : `Tuned to A = ${aHz()}, like playback (Settings)`;
   if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
   if (gt) return;
   try { audio(); } catch (e) { $('gtcents').textContent = 'Audio isn’t available in this browser.'; return; }
