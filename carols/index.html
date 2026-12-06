@@ -155,8 +155,14 @@ h1,h2,.mark{font-family:"IM Fell English",Georgia,serif;font-weight:400;line-hei
 .credits{font-size:13px;color:var(--faint);margin-top:28px}
 
 /* ---------- tuning ---------- */
+#score{position:relative}
+.pagegap{position:absolute;background:var(--cream);box-shadow:inset 0 8px 10px -8px rgba(0,0,0,.35),inset 0 -8px 10px -8px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:flex-end;pointer-events:none}
+.pagegap span{font-size:12px;color:var(--faint);padding-right:14px;font-variant-numeric:tabular-nums}
 .sources{margin:30px 0 0;font-size:13.5px;line-height:1.55;color:var(--soft);max-width:46em}
 .sources a{color:var(--holly-2)}
+.pitchrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:var(--ink);font-size:15px}
+.pitchrow input{width:5.2em;min-height:40px;border:1px solid var(--line);border-radius:10px;background:#fffdf8;color:#1d231f;padding:0 8px;font:inherit;font-variant-numeric:tabular-nums}
+.pitchrow .linkbtn{font-size:13.5px;margin-left:auto}
 .linkbtn{border:0;background:none;padding:0;color:var(--holly-2);text-decoration:underline;text-underline-offset:2px;cursor:pointer;font-size:inherit}
 /* one sticky bar on phones and tablets: back, play and settings; everything else scrolls under it */
 .barback{display:none;align-items:center;gap:6px;min-height:44px;padding:0 6px 0 2px;color:var(--soft);text-decoration:none;font-size:15px;flex:none}
@@ -361,7 +367,7 @@ h1,h2,.mark{font-family:"IM Fell English",Georgia,serif;font-weight:400;line-hei
     <button class="recopen" id="gtbtn" aria-haspopup="dialog"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 1.5v5a2.5 2.5 0 0 0 5 0v-5M8 9v5.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>Guitar tuner</span></button>
     <button class="recopen" id="fsbtn" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path id="fsicon" d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="fslbl">Full screen</span></button>
     <div class="ctl zoomctl"><span class="lbl">Size</span><div class="zoom"><button id="zout" aria-label="Smaller music" title="Smaller"><span style="font-size:13px">A</span></button><button id="zin" aria-label="Larger music" title="Larger"><span style="font-size:20px">A</span></button></div></div>
-    <label class="ctl pitchctl"><span class="lbl">Playback pitch</span><select id="pitch" aria-label="Playback pitch"></select></label>
+    <div class="ctl pitchctl"><span class="lbl">Playback pitch</span><div class="pitchrow"><label for="pitch">A =</label><input id="pitch" type="number" inputmode="numeric" min="380" max="480" step="1"><span>Hz</span><button class="linkbtn" id="pitch440" type="button">standard (440)</button></div></div>
     <div class="row2">
       <div class="ctl"><span class="lbl">Chords</span><div class="seg" role="radiogroup" aria-label="Guitar chords" id="chords">
         <label><input type="radio" name="ch" value="off"><span>None</span></label><label><input type="radio" name="ch" value="simple"><span>Simple</span></label><label><input type="radio" name="ch" value="beat"><span>Full</span></label>
@@ -671,6 +677,7 @@ function drawScore() {
     sv.setAttribute('viewBox', `0 0 ${W} ${H}`); sv.setAttribute('width', sw); sv.setAttribute('height', Math.round(H * sw / W));
   }
   try { visual.setUpAudio(); } catch (e) {} // works out each note's pitch, which playback and fingerings read
+  paginate();
   hover();
   rehighlight();
 }
@@ -685,6 +692,53 @@ $('drawx').onclick = $('scrim').onclick = () => setDrawer(false);
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('drawer').classList.contains('open')) setDrawer(false); });
 for (const id of ['studiobtn', 'fsbtn']) $(id).addEventListener('click', () => setDrawer(false));
 matchMedia('(min-width:1000px)').addEventListener('change', () => setDrawer(false));
+// ---------- pages ----------
+// A long carol is split into pages the height of the screen, with a gap between them like two
+// sheets of paper, so you can see where you are. abcjs draws each line of music as its own group;
+// lines that would run past the bottom of a page move down past a gap to start the next one.
+let pages = []; // where each page starts, in page coordinates
+const barH = () => matchMedia('(max-width:999px)').matches ? document.querySelector('.tools').getBoundingClientRect().height : 0;
+function paginate() {
+  const box = $('score'); for (const e of box.querySelectorAll('.pagegap')) e.remove();
+  pages = [];
+  const sv = box.querySelector('svg'); if (!sv) return;
+  const sys = [...sv.querySelectorAll(':scope > g.abcjs-staff-wrapper')]; if (sys.length < 2) return;
+  const r0 = sys[0].getBoundingClientRect(), k = r0.height / (sys[0].getBBox().height || r0.height); // screen px per drawing unit
+  const H = innerHeight - barH() - 20, GAP = 36, y0 = scrollY, paper = box.closest('.paper');
+  const br = box.getBoundingClientRect(), pr = paper.getBoundingClientRect(), boxTop = br.top;
+  let start = paper.getBoundingClientRect().top, shift = 0, prevBottom = null;
+  pages.push(start + y0);
+  const gaps = [];
+  sys.forEach((g, i) => {
+    const r = g.getBoundingClientRect(), top = r.top + shift, bottom = r.bottom + shift;
+    if (i && bottom - start > H) { // this line starts a new page
+      const at = (prevBottom + top) / 2;
+      gaps.push(at); shift += GAP; start = at + GAP; pages.push(start + y0);
+    }
+    if (shift) g.setAttribute('transform', `translate(0 ${shift / k})`);
+    prevBottom = r.bottom + shift;
+  });
+  if (!shift) return;
+  const vb = sv.getAttribute('viewBox'), h = +sv.getAttribute('height');
+  if (vb) { const v = vb.split(/[ ,]+/).map(Number); v[3] += shift / k; sv.setAttribute('viewBox', v.join(' ')); sv.setAttribute('height', h + shift); }
+  else sv.setAttribute('height', h + shift / k);
+  gaps.forEach((at, i) => {
+    const d = document.createElement('div'); d.className = 'pagegap';
+    d.style.top = `${at - boxTop + i * GAP}px`; d.style.height = `${GAP}px`; d.style.left = `${pr.left - br.left}px`; d.style.right = `${br.right - pr.right}px`;
+    d.innerHTML = `<span>${i + 2} / ${gaps.length + 1}</span>`;
+    box.appendChild(d);
+  });
+}
+// during playback, turn the page when the music reaches the next one
+function showNote(node) {
+  const r = node.getBoundingClientRect(), top = barH();
+  if (r.top >= top + 8 && r.bottom <= innerHeight - 30) return false;
+  const y = r.top + scrollY, p = pages.filter(q => q <= y + 1).pop();
+  const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+  if (p != null && pages.length > 1) window.scrollTo({ top: p - top - 8, behavior });
+  else node.scrollIntoView({ block: 'center', behavior });
+  return true;
+}
 function route() {
   setDrawer(false);
   stop(); stopStudio(); closeGuitarTuner();
@@ -986,7 +1040,7 @@ function follow(hl, t0, alive) {
       const n = arr[i]; if (n && n.s <= p) for (const node of n.nodes) { node.classList.add('hl'); lit.push(node); }
     }
     const lead = lit[0];
-    if (lead && performance.now() - lastScroll > 800) { const r = lead.getBoundingClientRect(); if (r.top < 150 || r.bottom > innerHeight - 40) { lead.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); lastScroll = performance.now(); } }
+    if (lead && performance.now() - lastScroll > 800 && showNote(lead)) lastScroll = performance.now();
     raf = requestAnimationFrame(tick);
   };
   raf = requestAnimationFrame(tick);
@@ -1255,16 +1309,17 @@ $('tracks').addEventListener('input', e => {
 // (mostly wooden early-music copies) are at Baroque pitch, A = 415: a half step low, so their A sounds like a G♯. That's why
 // the tuner asks for one particular note: it can then tell "a half step low" from "in tune".
 const aHz = () => Math.round(440 * Math.pow(2, tuneCents / 1200));
-// playback pitch, set in Settings: standard, or lower or higher to match an instrument (some
+// playback pitch, set in Settings: any A, to match whatever you're playing along with (some
 // recorders, mostly wooden copies of old ones, are at Baroque pitch, A = 415)
-const PITCHES = [[415, 'Baroque'], [430, ''], [435, ''], [440, 'standard'], [442, ''], [445, '']];
-const centsOf = hz => 1200 * Math.log2(hz / 440);
-function fillPitch() {
-  const hz = aHz(), opts = PITCHES.some(p => p[0] === hz) ? PITCHES : [...PITCHES, [hz, '']].sort((a, b) => a[0] - b[0]);
-  $('pitch').innerHTML = opts.map(([h, n]) => `<option value="${h}">A = ${h}${n ? ' (' + n + ')' : ''}</option>`).join('');
-  $('pitch').value = hz;
+function fillPitch() { $('pitch').value = aHz(); $('pitch440').hidden = Math.abs(tuneCents) < 3; }
+function setPitch(hz) {
+  if (!(hz >= 380 && hz <= 480)) { fillPitch(); return; }
+  const c = Math.round(1200 * Math.log2(hz / 440)); tuneCents = Math.abs(c) < 3 ? 0 : c;
+  if (tuneCents) store.set('cents', tuneCents); else store.del('cents');
+  fillPitch();
 }
-$('pitch').onchange = e => { const c = Math.round(centsOf(+e.target.value)); tuneCents = Math.abs(c) < 3 ? 0 : c; if (tuneCents) store.set('cents', tuneCents); else store.del('cents'); };
+$('pitch').onchange = e => setPitch(+e.target.value);
+$('pitch440').onclick = () => setPitch(440);
 fillPitch();
 // YIN pitch detection on one frame of microphone audio
 // quiet: the softest sound worth reading; loose: also take the best match when none is clean
