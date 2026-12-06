@@ -98,17 +98,18 @@ h1,h2,.mark{font-family:"IM Fell English",Georgia,serif;font-weight:400;line-hei
 @media (max-width:620px){.song .paper{margin-inline:-10px;border-radius:10px}.byline,.forline{font-size:13.5px}}
 /* the settings panel: a sticky toolbar on phones, a collapsible bar on the right on laptops */
 .rail{display:none}
-@media (max-width:999px){.side,.sidebody{display:contents}}
-@media (min-width:1000px){
-  .songgrid{display:grid;grid-template-columns:minmax(140px,1fr) minmax(0,1040px) 316px;grid-template-areas:"head main side";min-height:100vh;min-height:100dvh}
-  .songgrid.collapsed{grid-template-columns:minmax(140px,1fr) minmax(0,1040px) 64px}
-  .songhead{grid-area:head}.main{grid-area:main}
-  .main{width:100%;padding-inline:12px 36px}
-  .songhead{position:sticky;top:0;align-self:start;display:flex;justify-content:flex-end;padding:22px 4px 0 16px}
+@media (max-width:1279px){.side,.sidebody{display:contents}}
+@media (min-width:1280px){
+  /* the music sits in the middle of the window; the settings panel is fixed on the right, and
+     the music keeps the same margin on the left so it stays centred and never runs under it */
+  .songgrid{--sw:316px;min-height:100vh;min-height:100dvh}
+  .songgrid.collapsed{--sw:64px}
+  .main{max-width:calc(1040px + 2 * var(--sw) + 48px);margin-inline:auto;padding-inline:calc(var(--sw) + 24px)}
+  .songhead{position:fixed;top:0;left:0;z-index:4;padding:22px 16px 0 22px}
   .song{padding-bottom:0}
   .main{padding-bottom:40px}
   .main .paper{margin-top:24px;padding-top:30px}
-  .side{grid-area:side;position:sticky;top:0;height:100vh;height:100dvh;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;background:#f5efe2;border-left:1px solid var(--line)}
+  .side{position:fixed;top:0;right:0;bottom:0;z-index:6;width:var(--sw);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;background:#f5efe2;border-left:1px solid var(--line)}
   .rail{display:flex;align-items:center;justify-content:space-between;padding:16px 14px 0 24px}
   .rail .lbl{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
   .sidetoggle{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:10px;border:0;background:transparent;color:var(--soft);cursor:pointer}
@@ -155,8 +156,8 @@ h1,h2,.mark{font-family:"IM Fell English",Georgia,serif;font-weight:400;line-hei
 .credits{font-size:13px;color:var(--faint);margin-top:28px}
 
 /* ---------- tuning ---------- */
-#score{position:relative}
-.pagegap{position:absolute;background:var(--cream);box-shadow:inset 0 8px 10px -8px rgba(0,0,0,.35),inset 0 -8px 10px -8px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:flex-end;pointer-events:none}
+.paper{position:relative}
+.pagegap{position:absolute;left:0;right:0;background:var(--cream);box-shadow:inset 0 8px 10px -8px rgba(0,0,0,.35),inset 0 -8px 10px -8px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:flex-end;pointer-events:none}
 .pagegap span{font-size:12px;color:var(--faint);padding-right:14px;font-variant-numeric:tabular-nums}
 .sources{margin:30px 0 0;font-size:13.5px;line-height:1.55;color:var(--soft);max-width:46em}
 .sources a{color:var(--holly-2)}
@@ -172,7 +173,7 @@ h1,h2,.mark{font-family:"IM Fell English",Georgia,serif;font-weight:400;line-hei
 .zoom button{border:0;background:none;width:40px;min-height:38px;font:600 16px/1 Literata,serif;cursor:pointer;color:var(--ink);display:inline-flex;align-items:center;justify-content:center}
 .zoom button+button{border-left:1px solid var(--line)}
 .zoom button:disabled{opacity:.35;cursor:default}
-@media (max-width:999px){
+@media (max-width:1279px){
   .songhead{display:none}
   .barback{display:inline-flex}
   .tools{margin-top:0;padding-top:env(safe-area-inset-top)}
@@ -186,7 +187,7 @@ h1,h2,.mark{font-family:"IM Fell English",Georgia,serif;font-weight:400;line-hei
    the rest in from the side */
 .menubtn,.drawhead,.scrim{display:none}
 .drawer{display:contents}
-@media (max-width:999px){
+@media (max-width:1279px){
   .tools{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--cream)} /* a blur would trap the drawer inside the bar */
   .barback b{display:inline}
   .menubtn{display:inline-flex;align-items:center;gap:8px;margin-left:auto;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:#fffdf8;color:var(--ink);font:inherit;font-size:15px;cursor:pointer}
@@ -208,7 +209,7 @@ h1,h2,.mark{font-family:"IM Fell English",Georgia,serif;font-weight:400;line-hei
   .drawer .zoomctl{display:flex;flex-direction:row;align-items:center;justify-content:space-between}
 }
 @media (max-width:420px){.menubtn span{display:none}.menubtn{padding:0 12px}}
-@media (min-width:1000px){.side .zoomctl{flex-direction:row;align-items:center;justify-content:space-between}}
+@media (min-width:1280px){.side .zoomctl{flex-direction:row;align-items:center;justify-content:space-between}}
 
 /* ---------- guitar tuner ---------- */
 .gtuner{border:0;border-radius:18px;padding:22px 24px 18px;width:min(92vw,420px);background:var(--paper);color:var(--ink);box-shadow:0 24px 60px -20px rgba(0,0,0,.5);text-align:center}
@@ -669,7 +670,7 @@ function drawScore() {
   };
   // one size for every carol, so the notes don't jump around from page to page;
   // a little larger on laptops, where there's room
-  const scale = sw < 400 ? 0.82 : sw < 640 ? 0.9 : matchMedia('(min-width: 1000px)').matches ? 1.1 : 1;
+  const scale = sw < 400 ? 0.82 : sw < 640 ? 0.9 : matchMedia('(min-width: 1280px)').matches ? 1.1 : 1;
   render(scale);
   const sv = $('score').querySelector('svg');
   if (sv && zoom !== 1) {
@@ -691,21 +692,21 @@ $('menubtn').onclick = () => setDrawer(true);
 $('drawx').onclick = $('scrim').onclick = () => setDrawer(false);
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('drawer').classList.contains('open')) setDrawer(false); });
 for (const id of ['studiobtn', 'fsbtn']) $(id).addEventListener('click', () => setDrawer(false));
-matchMedia('(min-width:1000px)').addEventListener('change', () => setDrawer(false));
+matchMedia('(min-width:1280px)').addEventListener('change', () => setDrawer(false));
 // ---------- pages ----------
 // A long carol is split into pages the height of the screen, with a gap between them like two
 // sheets of paper, so you can see where you are. abcjs draws each line of music as its own group;
 // lines that would run past the bottom of a page move down past a gap to start the next one.
 let pages = []; // where each page starts, in page coordinates
-const barH = () => matchMedia('(max-width:999px)').matches ? document.querySelector('.tools').getBoundingClientRect().height : 0;
+const barH = () => matchMedia('(max-width:1279px)').matches ? document.querySelector('.tools').getBoundingClientRect().height : 0;
 function paginate() {
-  const box = $('score'); for (const e of box.querySelectorAll('.pagegap')) e.remove();
+  const box = $('score'); for (const e of document.querySelectorAll('.pagegap')) e.remove();
   pages = [];
   const sv = box.querySelector('svg'); if (!sv) return;
   const sys = [...sv.querySelectorAll(':scope > g.abcjs-staff-wrapper')]; if (sys.length < 2) return;
   const r0 = sys[0].getBoundingClientRect(), k = r0.height / (sys[0].getBBox().height || r0.height); // screen px per drawing unit
   const H = innerHeight - barH() - 20, GAP = 36, y0 = scrollY, paper = box.closest('.paper');
-  const br = box.getBoundingClientRect(), pr = paper.getBoundingClientRect(), boxTop = br.top;
+  const pr = paper.getBoundingClientRect();
   let start = paper.getBoundingClientRect().top, shift = 0, prevBottom = null;
   pages.push(start + y0);
   const gaps = [];
@@ -724,9 +725,9 @@ function paginate() {
   else sv.setAttribute('height', h + shift / k);
   gaps.forEach((at, i) => {
     const d = document.createElement('div'); d.className = 'pagegap';
-    d.style.top = `${at - boxTop + i * GAP}px`; d.style.height = `${GAP}px`; d.style.left = `${pr.left - br.left}px`; d.style.right = `${br.right - pr.right}px`;
+    d.style.top = `${at - pr.top + i * GAP}px`; d.style.height = `${GAP}px`;
     d.innerHTML = `<span>${i + 2} / ${gaps.length + 1}</span>`;
-    box.appendChild(d);
+    paper.appendChild(d);
   });
 }
 // during playback, turn the page when the music reaches the next one
