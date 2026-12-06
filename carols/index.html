@@ -172,6 +172,26 @@ h1,h2,.mark{font-family:"IM Fell English",Georgia,serif;font-weight:400;line-hei
 .tverdict{font-size:14.5px;margin:12px 0 0;min-height:1.4em}
 .tact{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 
+/* one sticky bar on phones and tablets: back, play and settings; everything else scrolls under it */
+.barback{display:none;align-items:center;gap:6px;min-height:44px;padding:0 6px 0 2px;color:var(--soft);text-decoration:none;font-size:15px;flex:none}
+.barback span{font-size:20px;line-height:1}
+.barback:hover{color:var(--berry)}
+.zoom{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:#fffdf8}
+.zoom button{border:0;background:none;width:40px;min-height:38px;font:600 16px/1 Literata,serif;cursor:pointer;color:var(--ink);display:inline-flex;align-items:center;justify-content:center}
+.zoom button+button{border-left:1px solid var(--line)}
+.zoom button:disabled{opacity:.35;cursor:default}
+@media (max-width:999px){
+  .songhead{display:none}
+  .barback{display:inline-flex}
+  .tools{margin-top:0;padding-top:env(safe-area-inset-top)}
+  .song .ptitle{padding-top:clamp(14px,3vw,24px)}
+  .tools .col{gap:8px 10px;padding-inline:max(3vw,12px)}
+  .ctl .lbl,.recopen span,.barback b{display:none}
+  .recopen{padding:0 11px}
+}
+@media (max-width:620px){.zoomctl{display:none}}
+@media (min-width:1000px){.side .zoomctl{flex-direction:row;align-items:center;justify-content:space-between}}
+
 /* ---------- guitar tuner ---------- */
 .gtuner{border:0;border-radius:18px;padding:22px 24px 18px;width:min(92vw,420px);background:var(--paper);color:var(--ink);box-shadow:0 24px 60px -20px rgba(0,0,0,.5);text-align:center}
 .gtuner::backdrop{background:rgba(20,30,24,.45)}
@@ -314,11 +334,13 @@ h1,h2,.mark{font-family:"IM Fell English",Georgia,serif;font-weight:400;line-hei
     </div>
     <div class="sidebody" id="sidebody">
   <div class="tools"><div class="col">
+    <a class="barback" href="#" aria-label="All carols"><span aria-hidden="true">←</span><b>All carols</b></a>
     <button class="play" id="play"><svg viewBox="0 0 16 16" aria-hidden="true"><path id="playicon" d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg><span id="playlbl">Play</span></button>
     <label class="ctl keyctl"><span class="lbl">Key</span><select id="key" aria-label="Key"></select></label>
     <button class="recopen" id="studiobtn" aria-expanded="false" aria-controls="studio"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="1.5" width="5" height="8.5" rx="2.5" fill="currentColor"/><path d="M3.5 7.5a4.5 4.5 0 0 0 9 0M8 12v2.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span>Record</span></button>
     <button class="recopen" id="gtbtn" aria-haspopup="dialog"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 12.5a6.5 6.5 0 0 1 11 0" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M8 12.5 10.5 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="8" cy="12.5" r="1.4" fill="currentColor"/></svg><span>Guitar tuner</span></button>
     <button class="recopen" id="fsbtn" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path id="fsicon" d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="fslbl">Full screen</span></button>
+    <div class="ctl zoomctl"><span class="lbl">Size</span><div class="zoom"><button id="zout" aria-label="Smaller music" title="Smaller"><span style="font-size:13px">A</span></button><button id="zin" aria-label="Larger music" title="Larger"><span style="font-size:20px">A</span></button></div></div>
     <div class="row2">
       <div class="ctl"><span class="lbl">Chords</span><div class="seg" role="radiogroup" aria-label="Guitar chords" id="chords">
         <label><input type="radio" name="ch" value="off"><span>None</span></label><label><input type="radio" name="ch" value="simple"><span>Simple</span></label><label><input type="radio" name="ch" value="beat"><span>Full</span></label>
@@ -550,11 +572,23 @@ function drawSong() {
   drawStudio();
 }
 
-let lastW = 0;
+let lastW = 0, zoom = store.get('zoom', 1);
+const ZOOMS = [0.6, 0.7, 0.8, 0.9, 1, 1.15, 1.3, 1.5];
+function setZoom(dir) {
+  const i = Math.max(0, Math.min(ZOOMS.length - 1, ZOOMS.indexOf(zoom) + dir));
+  zoom = ZOOMS[i]; if (zoom === 1) store.del('zoom'); else store.set('zoom', zoom);
+  $('zout').disabled = i === 0; $('zin').disabled = i === ZOOMS.length - 1;
+  if (cur) { stop(); drawScore(); }
+}
+if (!ZOOMS.includes(zoom)) zoom = 1;
+$('zout').onclick = () => setZoom(-1); $('zin').onclick = () => setZoom(1);
+$('zout').disabled = zoom === ZOOMS[0]; $('zin').disabled = zoom === ZOOMS[ZOOMS.length - 1];
 function drawScore() {
   if (!window.ABCJS) { $('score').textContent = 'The music notation didn’t load. Check your connection and reload.'; return; }
   $('score').style.width = $('score').style.height = ''; // abcjs leaves the last drawing's size on the box
-  const w = $('score').clientWidth; lastW = w;
+  $('score').textContent = ''; // and reuses the last drawing, zoom and all: start fresh
+  const sw = $('score').clientWidth; lastW = sw;
+  const w = Math.round(sw / zoom); // laid out for a page this wide, then drawn to fit: zoomed out, more bars fit
   const o = { visualTranspose: t, add_classes: true, foregroundColor: '#1d231f', selectionColor: '#1d231f', paddingtop: 0, paddingbottom: 4, paddingleft: 0, paddingright: 0, clickListener: onClick,
     format: { gchordfont: 'Literata 13', vocalfont: 'Literata 13' } };
   // bars per line: fewer for long bars and on phones, so the lyrics never run together
@@ -570,22 +604,30 @@ function drawScore() {
   const render = scale => {
     const ww = (w - 8) / scale; // smaller notes leave room for more bars per line
     let bars = w < 400 ? (long ? 2 : short ? 4 : 3) : w < 640 ? (long ? 3 : short ? 5 : 4) : Math.max(long ? 4 : short ? 6 : 5, Math.floor(ww / (long ? 195 : short ? 100 : 150))) + (duet ? 0 : 1);
-    for (let spacing = 1.7; ; ) {
+    for (let spacing = 1.7, stretch = false; ; ) {
       Object.assign(o, { staffwidth: w - 8, scale, wrap: { minSpacing: spacing, maxSpacing: Math.max(2.7, spacing + 0.6), preferredMeasuresPerLine: bars } });
+      o.format.stretchlast = stretch;
       visual = ABCJS.renderAbc('score', abc, o)[0];
       if (!crowded()) break;
-      // give the words room: first ask for more space between notes (abcjs then breaks just the
-      // tight lines earlier), and only then fewer bars on every line
-      if (spacing < 2.6) spacing += 0.45;
-      else if (bars > 2) { bars--; spacing = 1.7; }
+      // give the words room: let the last line spread out (abcjs leaves it at its narrowest), then
+      // ask for more space between notes (abcjs then breaks just the tight lines earlier), and only
+      // then fewer bars on every line
+      if (!stretch) stretch = true;
+      else if (spacing < 2.6) { spacing += 0.45; stretch = false; }
+      else if (bars > 2) { bars--; spacing = 1.7; stretch = false; }
       else break;
     }
     return $('score').getBoundingClientRect().height;
   };
   // one size for every carol, so the notes don't jump around from page to page;
   // a little larger on laptops, where there's room
-  const scale = w < 400 ? 0.82 : w < 640 ? 0.9 : matchMedia('(min-width: 1000px)').matches ? 1.1 : 1;
+  const scale = sw < 400 ? 0.82 : sw < 640 ? 0.9 : matchMedia('(min-width: 1000px)').matches ? 1.1 : 1;
   render(scale);
+  const sv = $('score').querySelector('svg');
+  if (sv && zoom !== 1) {
+    const W = +sv.getAttribute('width'), H = +sv.getAttribute('height');
+    sv.setAttribute('viewBox', `0 0 ${W} ${H}`); sv.setAttribute('width', sw); sv.setAttribute('height', Math.round(H * sw / W));
+  }
   try { visual.setUpAudio(); } catch (e) {} // works out each note's pitch, which playback and fingerings read
   hover();
   rehighlight();
