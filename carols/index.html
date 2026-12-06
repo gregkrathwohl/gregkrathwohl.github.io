@@ -100,11 +100,11 @@ h1,h2,.mark{font-family:"IM Fell English",Georgia,serif;font-weight:400;line-hei
 .rail{display:none}
 @media (max-width:1279px){.side,.sidebody{display:contents}}
 @media (min-width:1280px){
-  /* the music sits in the middle of the window; the settings panel is fixed on the right, and
-     the music keeps the same margin on the left so it stays centred and never runs under it */
-  .songgrid{--sw:316px;min-height:100vh;min-height:100dvh}
+  /* the music sits in the middle of the space left of the settings panel (fixed on the right),
+     with at least room for "All carols" on either side; collapsing the panel re-centres it */
+  .songgrid{--sw:316px;--w:min(1088px,calc(100vw - var(--sw) - 340px));min-height:100vh;min-height:100dvh}
   .songgrid.collapsed{--sw:64px}
-  .main{max-width:calc(1040px + 2 * var(--sw) + 48px);margin-inline:auto;padding-inline:calc(var(--sw) + 24px)}
+  .main{box-sizing:border-box;width:var(--w);max-width:none;margin-left:calc((100vw - var(--sw) - var(--w)) / 2);padding-inline:24px}
   .songhead{position:fixed;top:0;left:0;z-index:4;padding:22px 16px 0 22px}
   .song{padding-bottom:0}
   .main{padding-bottom:40px}
