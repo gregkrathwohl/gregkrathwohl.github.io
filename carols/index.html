@@ -214,6 +214,7 @@ h1,h2,.mark{font-family:"IM Fell English",Georgia,serif;font-weight:400;line-hei
 .gtstrings span.on{border-color:var(--ink);color:var(--ink);font-weight:600}
 .gtuner.good .gtstrings span.on{background:#2c6248;border-color:#2c6248;color:#fff}
 .gtfoot{font-size:12.5px;color:var(--faint);margin:14px 0 0}
+.gtuner.stale .gtnote,.gtuner.stale .gtmeter i{opacity:.35;transition:opacity .6s}
 
 /* ---------- recording ---------- */
 .recopen{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 13px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:15px;cursor:pointer;flex:none}
@@ -338,7 +339,7 @@ h1,h2,.mark{font-family:"IM Fell English",Georgia,serif;font-weight:400;line-hei
     <button class="play" id="play"><svg viewBox="0 0 16 16" aria-hidden="true"><path id="playicon" d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg><span id="playlbl">Play</span></button>
     <label class="ctl keyctl"><span class="lbl">Key</span><select id="key" aria-label="Key"></select></label>
     <button class="recopen" id="studiobtn" aria-expanded="false" aria-controls="studio"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="1.5" width="5" height="8.5" rx="2.5" fill="currentColor"/><path d="M3.5 7.5a4.5 4.5 0 0 0 9 0M8 12v2.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span>Record</span></button>
-    <button class="recopen" id="gtbtn" aria-haspopup="dialog"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 12.5a6.5 6.5 0 0 1 11 0" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M8 12.5 10.5 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="8" cy="12.5" r="1.4" fill="currentColor"/></svg><span>Guitar tuner</span></button>
+    <button class="recopen" id="gtbtn" aria-haspopup="dialog"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 1.5v5a2.5 2.5 0 0 0 5 0v-5M8 9v5.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>Guitar tuner</span></button>
     <button class="recopen" id="fsbtn" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path id="fsicon" d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="fslbl">Full screen</span></button>
     <div class="ctl zoomctl"><span class="lbl">Size</span><div class="zoom"><button id="zout" aria-label="Smaller music" title="Smaller"><span style="font-size:13px">A</span></button><button id="zin" aria-label="Larger music" title="Larger"><span style="font-size:20px">A</span></button></div></div>
     <div class="row2">
@@ -1189,22 +1190,24 @@ function drawTuneLine() {
 function setTuning(c) { tuneCents = c; if (Math.abs(c) < 3) store.del('cents'); else store.set('cents', c); drawTuneLine(); }
 let tun = null;
 // YIN pitch detection on one frame of microphone audio
-function detectPitch(x, sr, lo = 400, hi = 2800) {
+// quiet: the softest sound worth reading; loose: also take the best match when none is clean
+// (a plucked string gets quieter and messier as it rings out)
+function detectPitch(x, sr, lo = 400, hi = 2800, quiet = 0.006, loose = false) {
   let rms = 0; for (const v of x) rms += v * v; rms = Math.sqrt(rms / x.length);
-  if (rms < 0.006) return null;
+  if (rms < quiet) return null;
   const maxLag = Math.ceil(sr / lo), minLag = Math.floor(sr / hi), W = x.length - maxLag, d = new Float32Array(maxLag + 2);
   let run = 0;
   for (let tau = 1; tau <= maxLag + 1; tau++) {
     let s = 0; for (let i = 0; i < W; i++) { const e = x[i] - x[i + tau]; s += e * e; }
     run += s; d[tau] = run ? s * tau / run : 1;
   }
+  const at = tau => { const a = d[tau - 1], b = d[tau], c = d[tau + 1], shift = (a - c) / (2 * (a - 2 * b + c) || 1); return sr / (tau + (isFinite(shift) ? shift : 0)); };
+  let best = 0;
   for (let tau = minLag; tau <= maxLag; tau++) {
-    if (d[tau] < 0.15 && d[tau] <= d[tau - 1] && d[tau] <= d[tau + 1]) {
-      const a = d[tau - 1], b = d[tau], c = d[tau + 1], shift = (a - c) / (2 * (a - 2 * b + c) || 1);
-      return sr / (tau + (isFinite(shift) ? shift : 0));
-    }
+    if (d[tau] < 0.15 && d[tau] <= d[tau - 1] && d[tau] <= d[tau + 1]) return at(tau);
+    if (!best || d[tau] < d[best]) best = tau;
   }
-  return null;
+  return loose && d[best] < 0.4 && best > minLag && best < maxLag ? at(best) : null;
 }
 async function openTuner() {
   stop(); stopStudio();
@@ -1275,21 +1278,25 @@ async function openGuitarTuner() {
   catch (e) { $('gtcents').textContent = 'Allow the microphone for this page, then try again.'; return; }
   if (!dlg.open) { stream.getTracks().forEach(s => s.stop()); return; }
   const src = ac.createMediaStreamSource(stream), an = ac.createAnalyser();
-  an.fftSize = 8192; src.connect(an);
+  an.fftSize = 4096; src.connect(an); // about a tenth of a second: enough for a low E, quick to follow
   // a guitar goes down to 82 Hz: average every k samples first, so the search stays cheap
   const k = Math.max(1, Math.round(ac.sampleRate / 11025)), buf = new Float32Array(an.fftSize), x = new Float32Array(Math.floor(an.fftSize / k));
   const recent = [];
+  let heard = 0;
   gt = { stream, src };
   const loop = () => {
     if (!gt) return;
     an.getFloatTimeDomainData(buf);
     for (let i = 0; i < x.length; i++) { let s = 0; for (let j = 0; j < k; j++) s += buf[i * k + j]; x[i] = s / k; }
-    const f = detectPitch(x, ac.sampleRate / k, 65, 1100);
+    // read every frame, and keep reading while the string rings out and the peg turns
+    const f = detectPitch(x, ac.sampleRate / k, 65, 1100, 0.001, true);
     if (f) {
       const m = 69 + 12 * Math.log2(f / aHz());
-      recent.push(m); if (recent.length > 7) recent.shift();
+      if (recent.length && Math.abs(m - recent[recent.length - 1]) > 0.6) recent.length = 0; // a new string
+      recent.push(m); if (recent.length > 4) recent.shift();
       const med = recent.slice().sort((a, b) => a - b)[recent.length >> 1];
-      if (recent.length >= 3 && Math.abs(m - med) < 0.5) {
+      if (recent.length >= 2) {
+        heard = performance.now(); dlg.classList.remove('stale');
         const n = Math.round(med), c = Math.round((med - n) * 100), off = Math.abs(c);
         $('gtname').innerHTML = `${SH[mod(n)].replace('#', '♯')}<sub>${Math.floor(n / 12) - 1}</sub>`;
         $('gtcents').textContent = off <= 3 ? 'In tune' : `${off} cents ${c < 0 ? 'flat · tighten' : 'sharp · loosen'}`;
@@ -1298,7 +1305,7 @@ async function openGuitarTuner() {
         const near = GSTR.reduce((b, s) => Math.abs(s[0] - med) < Math.abs(b[0] - med) ? s : b);
         [...$('gtstrings').children].forEach((el, i) => el.classList.toggle('on', GSTR[i] === near && Math.abs(near[0] - med) < 1.5));
       }
-    } else if (recent.length) recent.shift();
+    } else if (heard && performance.now() - heard > 1200) dlg.classList.add('stale'); // the note has died away: fade the last reading
     gt.raf = requestAnimationFrame(loop);
   };
   loop();
