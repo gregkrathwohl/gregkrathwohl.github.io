@@ -53,9 +53,9 @@ h1,h2,.mark{font-family:"IM Fell English",Georgia,serif;font-weight:400;line-hei
 .pad{padding-inline:max(5vw,18px)}
 .songhead{padding:max(10px,env(safe-area-inset-top)) max(5vw,18px) 0}
 .ptitle{text-align:center;padding:clamp(6px,1.6vw,14px) 8px clamp(10px,2vw,20px)}
-.back{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:17px;font-weight:500;color:var(--soft);text-decoration:none}
-.back span{font-size:20px;line-height:1}
-.back:hover{color:var(--berry)}
+.back,.barback{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 16px 0 12px;border-radius:999px;border:1px solid var(--line);background:#fffdf8;color:var(--ink);text-decoration:none;font-size:15px;line-height:1;flex:none}
+.back svg,.barback svg{width:16px;height:16px;flex:none;display:block}
+.back:hover,.barback:hover{border-color:#d6ccb8;color:var(--berry)}
 .song h1{font-size:clamp(28px,4.4vw,40px)}
 .orn{display:block;width:110px;height:13px;margin:8px auto 0;color:var(--berry)}
 .byline{color:var(--soft);font-size:14.5px;margin:8px 0 0;font-style:italic}
@@ -65,8 +65,9 @@ h1,h2,.mark{font-family:"IM Fell English",Georgia,serif;font-weight:400;line-hei
 
 .tools{position:sticky;top:0;z-index:5;margin-top:20px;background:color-mix(in srgb,var(--cream) 90%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-block:1px solid var(--line)}
 .tools .col{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding-block:10px}
-.play{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px 0 14px;border-radius:999px;border:0;background:var(--berry);color:#fff;font-weight:600;cursor:pointer;font-size:16px;flex:none}
-.play svg{width:16px;height:16px}
+.play{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px 0 16px;line-height:1;border-radius:999px;border:0;background:var(--berry);color:#fff;font-weight:600;cursor:pointer;font-size:16px;flex:none}
+.play svg{width:16px;height:16px;display:block;flex:none}
+.play span{position:relative;top:-1.5px} /* Literata's capitals sit low in their line box: lift them level with the triangle */
 .play:hover{filter:brightness(1.06)}
 .ctl{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--soft)}
 .ctl select{min-height:40px;border:1px solid var(--line);border-radius:10px;background:#fffdf8;color:#1d231f;padding:0 30px 0 10px;font-size:15px;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%2366706a' stroke-width='1.6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;background-size:11px;cursor:pointer}
@@ -153,12 +154,15 @@ h1,h2,.mark{font-family:"IM Fell English",Georgia,serif;font-weight:400;line-hei
 .pager a span{font:400 21px/1.15 "IM Fell English",serif}
 .pager a:hover span{color:var(--berry)}
 .pager .next{text-align:right;margin-left:auto}
-.credits{font-size:13px;color:var(--faint);margin-top:28px}
 
 /* ---------- tuning ---------- */
-.paper{position:relative}
-.pagegap{position:absolute;left:0;right:0;background:var(--cream);box-shadow:inset 0 8px 10px -8px rgba(0,0,0,.35),inset 0 -8px 10px -8px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:flex-end;pointer-events:none}
-.pagegap span{font-size:12px;color:var(--faint);padding-right:14px;font-variant-numeric:tabular-nums}
+.paper{position:relative;isolation:isolate}
+/* paged view: the paper itself goes clear and each page is its own sheet behind the music, with
+   the same corners and shadow as a single sheet, and plain background between them */
+.paper.paged{background:none;box-shadow:none}
+.sheet{position:absolute;left:0;right:0;z-index:-1;background:#fffdf8;border-radius:inherit;box-shadow:var(--shadow);pointer-events:none}
+.sheet span{position:absolute;right:16px;bottom:8px;font-size:12px;line-height:1;color:var(--faint);font-variant-numeric:tabular-nums}
+#score{overflow:visible!important}#score svg{overflow:visible}
 .sources{margin:30px 0 0;font-size:13.5px;line-height:1.55;color:var(--soft);max-width:46em}
 .sources a{color:var(--holly-2)}
 .pitchrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:var(--ink);font-size:15px}
@@ -166,9 +170,8 @@ h1,h2,.mark{font-family:"IM Fell English",Georgia,serif;font-weight:400;line-hei
 .pitchrow .linkbtn{font-size:13.5px;margin-left:auto}
 .linkbtn{border:0;background:none;padding:0;color:var(--holly-2);text-decoration:underline;text-underline-offset:2px;cursor:pointer;font-size:inherit}
 /* one sticky bar on phones and tablets: back, play and settings; everything else scrolls under it */
-.barback{display:none;align-items:center;gap:6px;min-height:44px;padding:0 6px 0 2px;color:var(--soft);text-decoration:none;font-size:15px;flex:none}
-.barback span{font-size:20px;line-height:1}
-.barback:hover{color:var(--berry)}
+.barback{display:none}
+.barback b{font-weight:400}
 .zoom{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:#fffdf8}
 .zoom button{border:0;background:none;width:40px;min-height:38px;font:600 16px/1 Literata,serif;cursor:pointer;color:var(--ink);display:inline-flex;align-items:center;justify-content:center}
 .zoom button+button{border-left:1px solid var(--line)}
@@ -208,6 +211,14 @@ h1,h2,.mark{font-family:"IM Fell English",Georgia,serif;font-weight:400;line-hei
   .drawer .recopen span{display:inline}
   .drawer .zoomctl{display:flex;flex-direction:row;align-items:center;justify-content:space-between}
 }
+@media (max-width:1279px){
+  .tools .fsbtn{margin-left:auto;min-height:44px;padding:0 14px;background:#fffdf8;font-size:15px}
+  .tools .fsbtn svg{color:var(--ink)}
+  .tools .fsbtn span{display:inline}
+  .fsbtn:not([hidden])+.menubtn{margin-left:0}
+}
+@media (max-width:620px){.tools .fsbtn span{display:none}.tools .fsbtn{padding:0 13px}}
+@media (min-width:1280px){.side .fsbtn{order:5;align-self:flex-start}.side .fsbtn svg{color:var(--ink)}}
 @media (max-width:420px){.menubtn span{display:none}.menubtn{padding:0 12px}}
 @media (min-width:1280px){.side .zoomctl{flex-direction:row;align-items:center;justify-content:space-between}}
 
@@ -347,7 +358,7 @@ h1,h2,.mark{font-family:"IM Fell English",Georgia,serif;font-weight:400;line-hei
 <main id="song" class="song" hidden>
  <div class="songgrid" id="songgrid">
   <nav class="songhead">
-    <a class="back" href="#"><span aria-hidden="true">←</span> All carols</a>
+    <a class="back" href="#"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8H3.5M7.5 3.5L3 8l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>All carols</a>
   </nav>
   <aside class="side" id="side" aria-label="Settings">
     <div class="rail">
@@ -357,8 +368,9 @@ h1,h2,.mark{font-family:"IM Fell English",Georgia,serif;font-weight:400;line-hei
     </div>
     <div class="sidebody" id="sidebody">
   <div class="tools"><div class="col">
-    <a class="barback" href="#" aria-label="All carols"><span aria-hidden="true">←</span><b>All carols</b></a>
+    <a class="barback" href="#" aria-label="All carols"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8H3.5M7.5 3.5L3 8l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><b>All carols</b></a>
     <button class="play" id="play"><svg viewBox="0 0 16 16" aria-hidden="true"><path id="playicon" d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg><span id="playlbl">Play</span></button>
+    <button class="recopen fsbtn" aria-label="Full screen" id="fsbtn" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path id="fsicon" d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="fslbl">Full screen</span></button>
     <button class="menubtn" id="menubtn" aria-expanded="false" aria-controls="drawer"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4h11M2.5 8h11M2.5 12h11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>Settings</span></button>
     <div class="scrim" id="scrim" hidden></div>
     <div class="drawer" id="drawer">
@@ -366,7 +378,6 @@ h1,h2,.mark{font-family:"IM Fell English",Georgia,serif;font-weight:400;line-hei
     <label class="ctl keyctl"><span class="lbl">Key</span><select id="key" aria-label="Key"></select></label>
     <button class="recopen" id="studiobtn" aria-expanded="false" aria-controls="studio"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="1.5" width="5" height="8.5" rx="2.5" fill="currentColor"/><path d="M3.5 7.5a4.5 4.5 0 0 0 9 0M8 12v2.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span>Record</span></button>
     <button class="recopen" id="gtbtn" aria-haspopup="dialog"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 1.5v5a2.5 2.5 0 0 0 5 0v-5M8 9v5.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>Guitar tuner</span></button>
-    <button class="recopen" id="fsbtn" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path id="fsicon" d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="fslbl">Full screen</span></button>
     <div class="ctl zoomctl"><span class="lbl">Size</span><div class="zoom"><button id="zout" aria-label="Smaller music" title="Smaller"><span style="font-size:13px">A</span></button><button id="zin" aria-label="Larger music" title="Larger"><span style="font-size:20px">A</span></button></div></div>
     <div class="ctl pitchctl"><span class="lbl">Playback pitch</span><div class="pitchrow"><label for="pitch">A =</label><input id="pitch" type="number" inputmode="numeric" min="380" max="480" step="1"><span>Hz</span><button class="linkbtn" id="pitch440" type="button">standard (440)</button></div></div>
     <div class="row2">
@@ -378,6 +389,9 @@ h1,h2,.mark{font-family:"IM Fell English",Georgia,serif;font-weight:400;line-hei
       </div></div>
       <div class="ctl" id="altoctl" hidden><span class="lbl">2nd recorder</span><div class="seg" role="radiogroup" aria-label="Second recorder" id="altosel">
         <label><input type="radio" name="al" value="soprano"><span>Soprano</span></label><label><input type="radio" name="al" value="alto"><span>Alto</span></label>
+      </div></div>
+      <div class="ctl"><span class="lbl">View</span><div class="seg" role="radiogroup" aria-label="View" id="pageview">
+        <label><input type="radio" name="pv" value="paged"><span>Pages</span></label><label><input type="radio" name="pv" value="scroll"><span>Continuous</span></label>
       </div></div>
       <label class="ctl" id="setctl" hidden><span class="lbl">Harmony</span><select id="setting" aria-label="Hymnal setting"></select></label>
     </div>
@@ -407,7 +421,6 @@ h1,h2,.mark{font-family:"IM Fell English",Georgia,serif;font-weight:400;line-hei
     <section class="verses" id="verses" aria-label="Verses"></section>
     <p class="sources" id="sources"></p>
     <nav class="pager" id="pager" aria-label="More carols"></nav>
-    <p class="credits" id="credits"></p>
   </div>
  </div>
 </main>
@@ -606,14 +619,13 @@ function drawSong() {
   $('altoctl').hidden = !(duet && ALTO.includes(cur.id));
   for (const r of document.querySelectorAll('#altosel input')) r.checked = r.value === (altoPick ? 'alto' : 'soprano');
   for (const r of document.querySelectorAll('#chords input')) r.checked = r.value === chordMode;
+  for (const r of document.querySelectorAll('#pageview input')) r.checked = r.value === pageView;
   const r = melRange(t);
   const w = r[0] < REC[0] ? `In this key the melody goes down to ${nn(r[0])}, below the recorder’s low C.` : r[1] > REC[1] ? `In this key the melody goes up to ${nn(r[1])}, above the recorder’s top D.` : '';
   $('warn').hidden = !w; $('warn').textContent = w;
-  $('hint').textContent = matchMedia('(hover: none)').matches ? 'Press and hold a note for its recorder fingering, or a chord for its guitar shape.' : 'Hover over a note for its recorder fingering, or a chord for its guitar shape.';
   $('verses').innerHTML = cur.verses.map((v, i) => `<div class="verse"><b>${v.name}</b><p>${esc(v.text)}</p></div>` + (i === 0 && cur.refrain ? `<div class="verse ref"><b>R</b><p>${esc(cur.refrain.text)}</p></div>` : '')).join('');
   const i = C.indexOf(cur), prev = C[i - 1], next = C[i + 1];
   $('pager').innerHTML = (prev ? `<a href="#${prev.id}"><small>← Previous</small><span>${esc(prev.title)}</span></a>` : '') + (next ? `<a class="next" href="#${next.id}"><small>Next →</small><span>${esc(next.title)}</span></a>` : `<a class="next" href="#"><small>That’s all</small><span>Back to all carols</span></a>`);
-  $('credits').textContent = cur.source ? `Source: ${cur.source}` : '';
   drawScore();
   drawStudio();
 }
@@ -635,7 +647,7 @@ function drawScore() {
   $('score').textContent = ''; // and reuses the last drawing, zoom and all: start fresh
   const sw = $('score').clientWidth; lastW = sw;
   const w = Math.round(sw / zoom); // laid out for a page this wide, then drawn to fit: zoomed out, more bars fit
-  const o = { visualTranspose: t, add_classes: true, foregroundColor: '#1d231f', selectionColor: '#1d231f', paddingtop: 0, paddingbottom: 4, paddingleft: 0, paddingright: 0, clickListener: onClick,
+  const o = { visualTranspose: t, add_classes: true, foregroundColor: '#1d231f', selectionColor: '#1d231f', paddingtop: 14, paddingbottom: 18, paddingleft: 0, paddingright: 0, clickListener: onClick,
     format: { gchordfont: 'Literata 13', vocalfont: 'Literata 13' } };
   // bars per line: fewer for long bars and on phones, so the lyrics never run together
   const long = ['4/4', 'C', 'none'].includes(cur.meter), short = ['3/8', '2/4'].includes(cur.meter);
@@ -679,10 +691,16 @@ function drawScore() {
   }
   try { visual.setUpAudio(); } catch (e) {} // works out each note's pitch, which playback and fingerings read
   paginate();
+  hint();
   hover();
   rehighlight();
 }
 
+function hint() {
+  const touch = matchMedia('(hover: none)').matches;
+  $('hint').textContent = (touch ? 'Press and hold a note for its recorder fingering, or a chord for its guitar shape.' : 'Hover over a note for its recorder fingering, or a chord for its guitar shape.') +
+    (pages.length > 1 ? (touch ? ' Tap the right of the music for the next page, the left to go back.' : ' Click the right of the music (or press →) for the next page, the left (←) to go back.') : '');
+}
 // the settings drawer (tablets and phones)
 function setDrawer(open) {
   $('drawer').classList.toggle('open', open); $('scrim').hidden = !open; $('menubtn').setAttribute('aria-expanded', String(open));
@@ -691,45 +709,89 @@ function setDrawer(open) {
 $('menubtn').onclick = () => setDrawer(true);
 $('drawx').onclick = $('scrim').onclick = () => setDrawer(false);
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('drawer').classList.contains('open')) setDrawer(false); });
-for (const id of ['studiobtn', 'fsbtn']) $(id).addEventListener('click', () => setDrawer(false));
+for (const id of ['studiobtn']) $(id).addEventListener('click', () => setDrawer(false));
 matchMedia('(min-width:1280px)').addEventListener('change', () => setDrawer(false));
 // ---------- pages ----------
 // A long carol is split into pages the height of the screen, with a gap between them like two
 // sheets of paper, so you can see where you are. abcjs draws each line of music as its own group;
 // lines that would run past the bottom of a page move down past a gap to start the next one.
 let pages = []; // where each page starts, in page coordinates
+let pageView = store.get('pageView', 'paged'); // 'paged': sheets the height of the screen; 'scroll': one long sheet
 const barH = () => matchMedia('(max-width:1279px)').matches ? document.querySelector('.tools').getBoundingClientRect().height : 0;
 function paginate() {
-  const box = $('score'); for (const e of document.querySelectorAll('.pagegap')) e.remove();
+  const box = $('score'), paper = box.closest('.paper');
+  for (const e of paper.querySelectorAll('.sheet')) e.remove();
+  paper.classList.remove('paged');
   pages = [];
   const sv = box.querySelector('svg'); if (!sv) return;
-  const sys = [...sv.querySelectorAll(':scope > g.abcjs-staff-wrapper')]; if (sys.length < 2) return;
+  // the box's height follows the drawing as it looks (abcjs shrinks it on small screens with a transform,
+  // which leaves its layout box taller), and grows with it when the pages push the lines apart
+  const fit = () => { box.style.height = `${Math.ceil(sv.getBoundingClientRect().height)}px`; };
+  fit();
+  const sys = [...sv.querySelectorAll(':scope > g.abcjs-staff-wrapper')];
+  if (pageView !== 'paged' || sys.length < 2) return;
   const r0 = sys[0].getBoundingClientRect(), k = r0.height / (sys[0].getBBox().height || r0.height); // screen px per drawing unit
-  const H = innerHeight - barH() - 20, GAP = 36, y0 = scrollY, paper = box.closest('.paper');
+  // PAD: clear paper above the first line and below the last line of every page, past any high tie or low note
+  const H = innerHeight - barH() - 24, GAP = 28, PAD = 26, y0 = scrollY;
   const pr = paper.getBoundingClientRect();
-  let start = paper.getBoundingClientRect().top, shift = 0, prevBottom = null;
-  pages.push(start + y0);
-  const gaps = [];
+  let start = pr.top, shift = 0, prevBottom = null;
+  const below = sv.getBoundingClientRect().bottom - sys[sys.length - 1].getBoundingClientRect().bottom;
+  const tops = [0], ends = []; // each sheet's top and bottom, from the top of the paper
   sys.forEach((g, i) => {
     const r = g.getBoundingClientRect(), top = r.top + shift, bottom = r.bottom + shift;
-    if (i && bottom - start > H) { // this line starts a new page
-      const at = (prevBottom + top) / 2;
-      gaps.push(at); shift += GAP; start = at + GAP; pages.push(start + y0);
+    if (i && bottom + PAD - start > H) { // this line starts a new page
+      const end = prevBottom + PAD; ends.push(end - pr.top);
+      start = end + GAP; tops.push(start - pr.top);
+      shift += start + PAD - top;
     }
     if (shift) g.setAttribute('transform', `translate(0 ${shift / k})`);
     prevBottom = r.bottom + shift;
   });
-  if (!shift) return;
-  const vb = sv.getAttribute('viewBox'), h = +sv.getAttribute('height');
-  if (vb) { const v = vb.split(/[ ,]+/).map(Number); v[3] += shift / k; sv.setAttribute('viewBox', v.join(' ')); sv.setAttribute('height', h + shift); }
-  else sv.setAttribute('height', h + shift / k);
-  gaps.forEach((at, i) => {
-    const d = document.createElement('div'); d.className = 'pagegap';
-    d.style.top = `${at - pr.top + i * GAP}px`; d.style.height = `${GAP}px`;
-    d.innerHTML = `<span>${i + 2} / ${gaps.length + 1}</span>`;
-    paper.appendChild(d);
+  if (tops.length < 2) return;
+  // grow the drawing to the last line's new bottom, keeping the room abcjs left under it
+  const vb = sv.getAttribute('viewBox'), h = +sv.getAttribute('height'), sr = sv.getBoundingClientRect();
+  const need = sys[sys.length - 1].getBoundingClientRect().bottom - sr.top + below;
+  if (vb) { const v = vb.split(/[ ,]+/).map(Number); v[3] *= need / sr.height; sv.setAttribute('viewBox', v.join(' ')); }
+  sv.setAttribute('height', h * need / sr.height);
+  fit();
+  paper.classList.add('paged');
+  const total = paper.getBoundingClientRect().height;
+  tops.forEach((tp, i) => {
+    const d = document.createElement('div'); d.className = 'sheet';
+    d.style.top = `${tp}px`; d.style.height = `${(i < ends.length ? ends[i] : total) - tp}px`;
+    d.innerHTML = `<span>${i + 1} / ${tops.length}</span>`;
+    paper.prepend(d);
+    pages.push(pr.top + tp + y0);
   });
 }
+// paged view: tap the right of the music (or press → / Page Down, as a page-turner pedal does) for the
+// next page, the left for the one before
+function turnPage(dir) {
+  if (pages.length < 2) return false;
+  const top = barH(), y = scrollY + top + 40;
+  let i = pages.filter(q => q <= y).length - 1; if (i < 0) i = 0;
+  let to = dir > 0 ? i + 1 : (scrollY + top + 8 > pages[i] + 40 ? i : i - 1); // back: to this page's top first, if it's scrolled past
+  if (to < 0 || to >= pages.length) return false;
+  window.scrollTo({ top: to ? pages[to] - top - 8 : 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  return true;
+}
+{
+  let down = null;
+  $('score').closest('.paper').addEventListener('pointerdown', e => { down = e.isPrimary ? { x: e.clientX, y: e.clientY, t: performance.now(), type: e.pointerType } : null; });
+  $('score').closest('.paper').addEventListener('pointerup', e => {
+    const d = down; down = null;
+    if (!d || pageView !== 'paged' || pages.length < 2 || e.button > 0) return;
+    if (performance.now() - d.t > 400 || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 10) return; // a press-and-hold or a scroll
+    if (pop.classList.contains('on') || e.target.closest('a,button,.abcjs-chord,.abcjs-key-signature') || (d.type === 'mouse' && e.target.closest('.abcjs-note'))) return;
+    const b = $('score').closest('.paper').getBoundingClientRect();
+    turnPage(e.clientX - b.left > b.width / 3 ? 1 : -1);
+  });
+}
+document.addEventListener('keydown', e => {
+  if (!cur || pageView !== 'paged' || e.altKey || e.ctrlKey || e.metaKey || e.target.closest('input,select,textarea,dialog') || $('drawer').classList.contains('open')) return;
+  const dir = { ArrowRight: 1, PageDown: 1, ArrowLeft: -1, PageUp: -1 }[e.key];
+  if (dir && turnPage(dir)) e.preventDefault();
+});
 // during playback, turn the page when the music reaches the next one
 function showNote(node) {
   const r = node.getBoundingClientRect(), top = barH();
@@ -759,6 +821,7 @@ $('key').onchange = e => setKey(+e.target.value);
 $('parts').onchange = e => { stop(); stopStudio(); view = e.target.value; duet = view === 'duet'; store.set('view', view); drawSong(); };
 $('setting').onchange = e => { stop(); stopStudio(); const i = +e.target.value; if (i) store.set('set:' + cur.id, i); else store.del('set:' + cur.id); applySetting(); drawSong(); };
 $('altosel').onchange = e => { stop(); stopStudio(); altoPick = e.target.value === 'alto'; store.set('alto', altoPick); drawSong(); };
+$('pageview').onchange = e => { pageView = e.target.value; store.set('pageView', pageView); if (cur) { stop(); drawScore(); } };
 $('chords').onchange = e => { chordMode = e.target.value; store.set('chords', chordMode); drawSong(); };
 window.addEventListener('hashchange', route);
 // laptops: the settings bar on the right folds down to a strip with just a Play button
@@ -1457,7 +1520,7 @@ $('gtuner').addEventListener('click', e => { if (e.target === $('gtuner')) close
     $('fsbtn').hidden = false;
     const draw = () => {
       const on = !!fsEl();
-      $('fslbl').textContent = on ? 'Exit full screen' : 'Full screen';
+      $('fslbl').textContent = on ? 'Exit full screen' : 'Full screen'; $('fsbtn').setAttribute('aria-label', $('fslbl').textContent);
       $('fsicon').setAttribute('d', on ? 'M6 2v4H2M14 6h-4V2M10 14v-4h4M2 10h4v4' : 'M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4');
     };
     $('fsbtn').onclick = () => fsEl() ? (document.exitFullscreen || document.webkitExitFullscreen).call(document) : req.call(el);
@@ -1466,6 +1529,9 @@ $('gtuner').addEventListener('click', e => { if (e.target === $('gtuner')) close
 }
 
 route();
+// the web fonts can arrive after the first drawing: they change the title's height and the lyrics'
+// widths, so lay the music and its pages out again
+if (document.fonts) document.fonts.addEventListener('loadingdone', () => { if (cur && !master) drawScore(); });
 }
 </script>
 </body>
