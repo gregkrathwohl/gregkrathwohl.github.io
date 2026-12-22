@@ -175,6 +175,10 @@ h1,h2,.mark{font-family:"IM Fell English",Georgia,serif;font-weight:400;line-hei
 .pitchrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:var(--ink);font-size:15px}
 .pitchrow input{width:5.2em;min-height:40px;border:1px solid var(--line);border-radius:10px;background:#fffdf8;color:#1d231f;padding:0 8px;font:inherit;font-variant-numeric:tabular-nums}
 .pitchrow .linkbtn{font-size:13.5px;margin-left:auto}
+.temporow input{width:4.2em;text-align:center}
+.temporow .step{width:40px;min-height:40px;border:1px solid var(--line);border-radius:10px;background:#fffdf8;color:#1d231f;font:inherit;font-size:19px;line-height:1;cursor:pointer}
+.tempohelp{margin:6px 0 0;font-size:13px;line-height:1.4;color:var(--soft)}
+.tempomark{color:var(--ink);font-size:15px;margin:8px 0 0;font-variant-numeric:tabular-nums}
 .linkbtn{border:0;background:none;padding:0;color:var(--holly-2);text-decoration:underline;text-underline-offset:2px;cursor:pointer;font-size:inherit}
 /* one sticky bar on phones and tablets: back, play and settings; everything else scrolls under it */
 .barback{display:none}
@@ -212,7 +216,7 @@ h1,h2,.mark{font-family:"IM Fell English",Georgia,serif;font-weight:400;line-hei
   .drawer .ctl{flex-direction:column;align-items:stretch;gap:7px}
   .drawer .ctl .lbl{display:block;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
   .drawer .ctl select{width:100%}
-  .drawer .row2{display:flex;flex-direction:column;align-items:stretch;gap:18px;width:auto}
+  .drawer .row2{display:flex;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:18px;width:auto}
   .drawer .seg{display:flex;background:#ebe3d3}.drawer .seg label{flex:1}.drawer .seg span{text-align:center;padding:8px 4px;font-size:14px}
   .drawer .recopen{align-self:flex-start;order:5}
   .drawer .recopen span{display:inline}
@@ -383,6 +387,7 @@ h1,h2,.mark{font-family:"IM Fell English",Georgia,serif;font-weight:400;line-hei
     <div class="drawer" id="drawer">
     <div class="drawhead"><b>Settings</b><button class="drawx" id="drawx" aria-label="Close settings">×</button></div>
     <label class="ctl keyctl"><span class="lbl">Key</span><select id="key" aria-label="Key"></select></label>
+    <div class="ctl tempoctl"><span class="lbl">Tempo</span><div class="pitchrow temporow"><button class="step" id="slower" type="button" aria-label="Slower" title="Slower">−</button><input id="tempo" type="number" inputmode="numeric" min="30" max="240" step="1" aria-label="Tempo, quarter notes per minute"><button class="step" id="faster" type="button" aria-label="Faster" title="Faster">+</button><span>BPM</span><button class="linkbtn" id="temporeset" type="button"></button></div><p class="tempohelp" id="tempohelp" hidden></p></div>
     <button class="recopen" id="studiobtn" aria-expanded="false" aria-controls="studio"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="1.5" width="5" height="8.5" rx="2.5" fill="currentColor"/><path d="M3.5 7.5a4.5 4.5 0 0 0 9 0M8 12v2.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span>Record</span></button>
     <button class="recopen" id="gtbtn" aria-haspopup="dialog"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 1.5v5a2.5 2.5 0 0 0 5 0v-5M8 9v5.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>Guitar tuner</span></button>
     <div class="ctl zoomctl"><span class="lbl">Size</span><div class="zoom"><button id="zout" aria-label="Smaller music" title="Smaller"><span style="font-size:13px">A</span></button><button id="zin" aria-label="Larger music" title="Larger"><span style="font-size:20px">A</span></button></div></div>
@@ -421,6 +426,7 @@ h1,h2,.mark{font-family:"IM Fell English",Georgia,serif;font-weight:400;line-hei
         <h1 id="title"></h1>
         <svg class="orn" viewBox="0 0 120 14" aria-hidden="true"><path d="M4 7h42M74 7h42" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2" stroke-linecap="round"/><path d="M60 1.5l1.7 3.7 4 .4-3 2.7.9 4-3.6-2.1-3.6 2.1.9-4-3-2.7 4-.4z" fill="#d9ae3f"/><circle cx="51" cy="7" r="1.8" fill="currentColor"/><circle cx="69" cy="7" r="1.8" fill="currentColor"/></svg>
         <p class="byline" id="byline"></p>
+        <p class="tempomark" id="tempomark"></p>
         <p class="forline" id="forline"></p>
       </header>
       <div id="score">Loading notation…</div></div>
@@ -622,7 +628,7 @@ function drawSong() {
   hidePop();
   $('title').textContent = cur.title;
   document.title = cur.title + ' · Carols';
-  $('byline').textContent = credits();
+  $('byline').textContent = credits(); fillTempo();
   const isBest = t === bestT();
   $('forline').innerHTML = `${view === 'piano' ? (cur.rec.settings[setIx].name === 'This songbook' ? 'Piano (four parts)' : 'Piano (the hymnal’s four parts)') : duet ? (altoOn() ? 'Soprano and alto recorders' : altos() ? 'Two alto recorders' : 'Two soprano recorders') : altos() ? 'Alto recorder' : 'Soprano recorder'}${chordMode !== 'off' ? ' and guitar' : ''}, in <b>${esc(tonicName(t))}</b>` +
     (isBest ? '' : ` · <a href="#" id="reset">back to ${esc(tonicName(bestT()))}</a>`);
@@ -1036,7 +1042,28 @@ function setPlayBtn(on) {
   $('playlbl').textContent = on ? 'Stop' : 'Play'; $('playicon').setAttribute('d', d); $('railicon').setAttribute('d', d); $('railplay').setAttribute('aria-label', on ? 'Stop' : 'Play');
 }
 function stop() { if (master) { try { master.disconnect(); } catch (e) {} master = null; } clearTimeout(timer); cancelAnimationFrame(raf); clearHl(); setPlayBtn(false); }
-const spw = () => 4 * 60 / cur.qbpm; // seconds per whole note
+// Tempo, remembered per carol. It's always counted in quarter notes, which is also how GarageBand
+// counts, so the number can be copied straight across. In 6/8 and 3/8 the beat you feel is a dotted
+// quarter, so that count is shown beside it.
+const bpm = () => store.get('bpm:' + cur.id, cur.qbpm);
+const spw = () => 4 * 60 / bpm(); // seconds per whole note
+function fillTempo() {
+  const q = bpm(), dotted = cur.beat === 0.375 ? Math.round(q / 1.5) : 0;
+  $('tempo').value = q; $('temporeset').hidden = q === cur.qbpm; $('temporeset').textContent = `reset (${cur.qbpm})`;
+  $('tempohelp').hidden = !dotted; $('tempohelp').textContent = dotted ? `Quarter notes per minute. The beat you feel (dotted quarter) is about ${dotted}.` : '';
+  $('tempomark').textContent = `♩ = ${q}` + (dotted ? ` · dotted ♩ ≈ ${dotted}` : '');
+}
+function setTempo(q) {
+  q = Math.round(q);
+  if (!(q >= 30 && q <= 240) || q === bpm()) { fillTempo(); return; }
+  stop(); stopStudio();
+  if (q === cur.qbpm) store.del('bpm:' + cur.id); else store.set('bpm:' + cur.id, q);
+  fillTempo();
+}
+$('tempo').onchange = e => setTempo(+e.target.value);
+$('slower').onclick = () => setTempo(bpm() - 2);
+$('faster').onclick = () => setTempo(bpm() + 2);
+$('temporeset').onclick = () => setTempo(cur.qbpm);
 // Everything played comes from the score as drawn: one source for what you see and what you hear.
 // A note tied from the one before extends it instead of sounding again.
 function scoreNotes() {
