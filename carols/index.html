@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="build" content="f8241824cd5d">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Carols</title>
 <meta name="description" content="Christmas carols arranged for soprano and alto recorders, with guitar chords.">
@@ -1588,11 +1589,35 @@ route();
 // the web fonts can arrive after the first drawing: they change the title's height and the lyrics'
 // widths, so lay the music and its pages out again
 if (document.fonts) document.fonts.addEventListener('loadingdone', () => { if (cur && !master) drawScore(); });
+window.inUse = () => !!(master || busy || $('gtuner').open); // for checkForUpdate, below: not the moment to reload
 }
 </script>
 <script>
 // installable as an app (manifest.webmanifest) and usable offline once opened (sw.js); not when opened as a file
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+
+// ---------- staying up to date ----------
+// An installed app or an open tab can sit in memory for days. On opening it, and on coming back to
+// it, compare this page's build with the live one and load the new version, unless something is
+// playing or recording (then the next time). The carol and the settings are kept.
+if (new URLSearchParams(location.search).has('updated')) history.replaceState(null, '', location.pathname + location.hash); // see sw.js
+let checked = 0;
+async function checkForUpdate() {
+  if (document.hidden || Date.now() - checked < 60000) return;
+  checked = Date.now();
+  try {
+    const res = await fetch('./?check', { cache: 'no-store' }); if (!res.ok) return;
+    const rd = res.body.getReader(), dec = new TextDecoder(); let head = '', m = null;
+    while (!m && head.length < 5000) { const { done, value } = await rd.read(); if (done) break; head += dec.decode(value, { stream: true }); m = head.match(/<meta name="build" content="(\w+)">/); }
+    rd.cancel().catch(() => {}); // the first few lines are enough
+    const mine = document.querySelector('meta[name="build"]').content;
+    if (!m || m[1] === mine || sessionStorage.getItem('triedBuild') === m[1]) return; // tried: never reload in circles
+    if (window.inUse && window.inUse()) { checked = 0; return; }
+    sessionStorage.setItem('triedBuild', m[1]);
+    location.reload();
+  } catch (e) {} // offline: carry on with this copy
+}
+if (location.protocol.startsWith('http')) { addEventListener('load', checkForUpdate); document.addEventListener('visibilitychange', checkForUpdate); }
 </script>
 </body>
 </html>
